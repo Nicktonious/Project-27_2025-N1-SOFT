@@ -96,7 +96,7 @@ export interface PowerConfig {
   /**
    * Список распределительных шин электропитания аппарата
    */
-  Buses: PowerBusConfig[];
+  Bus: PowerBusConfig[];
   /**
    * Список источников питания (PSU)
    */
@@ -520,7 +520,7 @@ export interface GatewayConfig {
   /**
    * Маппинг физических портов конвертера на идентификаторы шин RS485/CAN
    */
-  Buses: {
+  Bus: {
     [k: string]: string;
   };
 }

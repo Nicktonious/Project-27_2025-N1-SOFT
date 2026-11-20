@@ -22,7 +22,7 @@
       "CurrentMax": 10,
       "PowerMax": 200
     },
-    "Buses": [
+    "Bus": [
       {
         "ID": "BUS-1",
         "Voltage": 24,
@@ -277,7 +277,7 @@
         "ID": "icpdas1",
         "Model": "ICP DAS tGW-735",
         "IP": "10.130.1.51",
-        "Buses": {
+        "Bus": {
           "com1": "RS485-4",
           "com2": "RS485-5",
           "com3": "RS485-6"
@@ -287,7 +287,7 @@
         "ID": "ICP-CON2",
         "Model": "ICP DAS tGW-735",
         "IP": "10.130.1.52",
-        "Buses": {
+        "Bus": {
           "com1": "RS485-7",
           "com2": "RS485-8",
           "com3": "RS485-9"

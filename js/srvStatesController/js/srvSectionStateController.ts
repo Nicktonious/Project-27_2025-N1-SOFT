@@ -7,17 +7,12 @@ import {
     MACHINE_STATUS,
     GLOBAL_MACHINE_STATE,
     RESOURCE_STATE,
-    COMMAND_STATE,
+    GLOBAL_ACTION,
     BUS_CURRENT_STATE,
     MEAS_STATE,
     NET_SUMMARY_STATE,
     NET_DEVICE_STATE,
     NET_LINK_STATE,
-    NET_IP_STATE,
-    NET_ARP_STATE,
-    NET_GATEWAY_STATE,
-    NET_ROUTE_STATE,
-    NET_QUALITY_STATE,
     NET_POE_STATE,
     NET_CAMERA_SERVICE_STATE,
     NET_NTP_STATE,
@@ -26,8 +21,6 @@ import {
     NET_DB_SERVICE_STATE,
     NET_NODERED_STATE,
     NET_GRAYLOG_STATE,
-    NET_SECURITY_STATE,
-    NET_DEGRADED_STATE,
     AVAILABLE_STATE
 } from "../ts/IGlobalStates";
 import { GlobalMonitoring } from "../ts/IGlobalMonitoring";
@@ -89,22 +82,36 @@ class StatesController<TSection extends BaseSectionState<any> = BaseSectionState
         // Формирование начального дерева состояний (States), мониторинга (Monitoring) и конфигурации (Config)
         const rawState: IRootState<TSection> = {
             States: {
-                Name: config.Global?.ID || config.Global?.Model || 'Unknown',
-                StartDate: config.Global?.StartDate || '',
-                Command: COMMAND_STATE.IDLE,
-                Status: MACHINE_STATUS.OK,
-                Mode: GLOBAL_MACHINE_STATE.OK,
-                Resource: RESOURCE_STATE.OK,
-                Mains: {
-                    Voltage: MEAS_STATE.OK
+                Global: {
+                    Name: config.Global?.ID || config.Global?.Model || 'Unknown',
+                    StartDate: config.Global?.StartDate || '',
+                    Action: GLOBAL_ACTION.IDLE,
+                    Status: MACHINE_STATUS.OK,
+                    Mode: GLOBAL_MACHINE_STATE.RUNNING,
+                    MainsVoltage: MEAS_STATE.OK,
+                    Env: {
+                        Temp: MEAS_STATE.OK,
+                        Hum: MEAS_STATE.OK
+                    },
+                    Resource: RESOURCE_STATE.OK
                 },
-                Env: {
-                    Temp: MEAS_STATE.OK,
-                    Hum: MEAS_STATE.OK
+                Hub: {
+                    Low: { Temp: MEAS_STATE.OK },
+                    Mid: { Temp: MEAS_STATE.OK },
+                    High: { Temp: MEAS_STATE.OK }
                 },
                 Bus: (config.Power?.Bus || []).map(() => ({
                     Voltage: MEAS_STATE.OK,
                     Current: BUS_CURRENT_STATE.OK
+                })),
+                UPS: (config.Power?.UPS || []).map(() => ({
+                    VoltageIn: MEAS_STATE.OK,
+                    VoltageOut: MEAS_STATE.OK,
+                    CurrentOut: BUS_CURRENT_STATE.OK,
+                    Temp: MEAS_STATE.OK,
+                    ShortCircuit: AVAILABLE_STATE.NO,
+                    Enabled: AVAILABLE_STATE.YES,
+                    Resource: AVAILABLE_STATE.YES
                 })),
                 PSU: (config.Power?.PSU || []).map(() => ({
                     VoltageIn: MEAS_STATE.OK,
@@ -117,9 +124,10 @@ class StatesController<TSection extends BaseSectionState<any> = BaseSectionState
                 })),
                 Net: {
                     Summary: {
-                        Apparatus: NET_SUMMARY_STATE.UNKNOWN,
+                        Machine: NET_SUMMARY_STATE.UNKNOWN,
                         LAN: NET_SUMMARY_STATE.UNKNOWN,
-                        CoreServices: NET_SUMMARY_STATE.UNKNOWN,
+                        WAN: NET_SUMMARY_STATE.UNKNOWN,
+                        Services: NET_SUMMARY_STATE.UNKNOWN,
                         Hubs: NET_SUMMARY_STATE.UNKNOWN,
                         Cameras: NET_SUMMARY_STATE.UNKNOWN,
                         Logging: NET_SUMMARY_STATE.UNKNOWN
@@ -127,32 +135,19 @@ class StatesController<TSection extends BaseSectionState<any> = BaseSectionState
                     Device: {
                         Router: NET_DEVICE_STATE.UNKNOWN,
                         SW_PoE: NET_DEVICE_STATE.UNKNOWN,
-                        Hub_Low: NET_DEVICE_STATE.UNKNOWN,
-                        Hub_Mid: NET_DEVICE_STATE.UNKNOWN,
-                        Hub_Hi: NET_DEVICE_STATE.UNKNOWN,
+                        HubLow: NET_DEVICE_STATE.UNKNOWN,
+                        HubMid: NET_DEVICE_STATE.UNKNOWN,
+                        HubHigh: NET_DEVICE_STATE.UNKNOWN,
                         Cam1: NET_DEVICE_STATE.UNKNOWN,
                         Cam2: NET_DEVICE_STATE.UNKNOWN
                     },
                     Link: {
-                        Router_Hub_Low: NET_LINK_STATE.UNKNOWN,
-                        Router_Hub_Mid: NET_LINK_STATE.UNKNOWN,
-                        Router_Hub_Hi: NET_LINK_STATE.UNKNOWN,
+                        Router_HubLow: NET_LINK_STATE.UNKNOWN,
+                        Router_HubMid: NET_LINK_STATE.UNKNOWN,
+                        Router_HubHigh: NET_LINK_STATE.UNKNOWN,
                         Router_SW_PoE: NET_LINK_STATE.UNKNOWN,
                         SW_PoE_Cam1: NET_LINK_STATE.UNKNOWN,
                         SW_PoE_Cam2: NET_LINK_STATE.UNKNOWN
-                    },
-                    IP: {
-                        Plan: NET_IP_STATE.UNKNOWN,
-                        ARP: NET_ARP_STATE.UNKNOWN,
-                        Gateway: NET_GATEWAY_STATE.UNKNOWN
-                    },
-                    Route: {
-                        Local: NET_ROUTE_STATE.UNKNOWN,
-                        Internet: NET_ROUTE_STATE.UNKNOWN,
-                        VPN: NET_ROUTE_STATE.UNKNOWN
-                    },
-                    Quality: {
-                        LAN: NET_QUALITY_STATE.UNKNOWN
                     },
                     PoE: {
                         SW_PoE: NET_POE_STATE.UNKNOWN,
@@ -165,54 +160,36 @@ class StatesController<TSection extends BaseSectionState<any> = BaseSectionState
                         Cam1_RTSP: NET_CAMERA_SERVICE_STATE.UNKNOWN,
                         Cam2_RTSP: NET_CAMERA_SERVICE_STATE.UNKNOWN
                     },
-                    NTP: {
-                        Server: NET_NTP_STATE.UNKNOWN,
-                        Hub_Low: NET_NTP_STATE.UNKNOWN,
-                        Hub_Mid: NET_NTP_STATE.UNKNOWN,
-                        Hub_Hi: NET_NTP_STATE.UNKNOWN,
-                        Cameras: NET_NTP_STATE.UNKNOWN
+                    Service: {
+                        NTP: {
+                            Status: NET_NTP_STATE.UNKNOWN,
+                            HubLow: NET_NTP_STATE.UNKNOWN,
+                            HubMid: NET_NTP_STATE.UNKNOWN,
+                            HubHigh: NET_NTP_STATE.UNKNOWN,
+                            Cameras: NET_NTP_STATE.UNKNOWN
+                        },
+                        DNS: NET_DNS_STATE.UNKNOWN,
+                        MQTT: NET_MQTT_STATE.UNKNOWN,
+                        Redis: NET_DB_SERVICE_STATE.UNKNOWN,
+                        MongoDB: NET_DB_SERVICE_STATE.UNKNOWN,
+                        NodeRED: {
+                            HubLow: NET_NODERED_STATE.UNKNOWN,
+                            HubMid: NET_NODERED_STATE.UNKNOWN,
+                            HubHigh: NET_NODERED_STATE.UNKNOWN
+                        }
                     },
-                    DNS: {
-                        Server: NET_DNS_STATE.UNKNOWN,
-                        LocalRecords: NET_DNS_STATE.UNKNOWN,
-                        HubsResolver: NET_DNS_STATE.UNKNOWN
-                    },
-                    MQTT: {
-                        Server: NET_MQTT_STATE.UNKNOWN,
-                        Clients: NET_MQTT_STATE.UNKNOWN,
-                        Retained: NET_MQTT_STATE.UNKNOWN
-                    },
-                    Redis: {
-                        Server: NET_DB_SERVICE_STATE.UNKNOWN
-                    },
-                    MongoDB: {
-                        Server: NET_DB_SERVICE_STATE.UNKNOWN
-                    },
-                    NodeRED: {
-                        Hub_Low: NET_NODERED_STATE.UNKNOWN,
-                        Hub_Mid: NET_NODERED_STATE.UNKNOWN,
-                        Hub_Hi: NET_NODERED_STATE.UNKNOWN
-                    },
-                    Graylog: {
-                        Server: NET_GRAYLOG_STATE.UNKNOWN,
-                        Delivery_Hubs: NET_GRAYLOG_STATE.UNKNOWN,
-                        Delivery_Network: NET_GRAYLOG_STATE.UNKNOWN
-                    },
-                    Security: {
-                        UnknownDevice: NET_SECURITY_STATE.UNKNOWN,
-                        OpenPorts: NET_SECURITY_STATE.UNKNOWN,
-                        Firewall: NET_SECURITY_STATE.UNKNOWN,
-                        Credentials: NET_SECURITY_STATE.UNKNOWN
-                    },
-                    Mode: {
-                        Degraded: NET_DEGRADED_STATE.UNKNOWN
+                    Logging: {
+                        Graylog: NET_GRAYLOG_STATE.UNKNOWN
                     }
                 },
                 Sections: (opts.sections ?? []),
             },
             Monitoring: {
                 Global: {
-                    Uptime: 0,
+                    Uptime: {
+                        Hours: 0,
+                        PowerOn: 1
+                    },
                     Power: {
                         MainsVoltage: config.Power?.Mains?.Voltage ?? 230,
                         Consumption: 0
@@ -227,7 +204,30 @@ class StatesController<TSection extends BaseSectionState<any> = BaseSectionState
                         Hum: -1
                     }
                 },
-                Bus: (config.Power?.Bus || []).map((b) => ({
+                Hub: {
+                    Low: { Temp: 0 },
+                    Mid: { Temp: 0 },
+                    High: { Temp: 0 }
+                },
+                UPS: ((config.Power as any)?.UPS || []).map((u: any) => ({
+                    VoltageIn: u?.VoltageIn ?? 230,
+                    VoltageOut: u?.VoltageOut ?? 24,
+                    CurrentOut: 0,
+                    Temp: 0,
+                    Uptime: {
+                        Hours: 0,
+                        HoursMax: 50000,
+                        OVCcount: 0,
+                        OVTcount: 0,
+                        Battery: {
+                            Hours: 0,
+                            HoursMax: 10000,
+                            NumTransfers: 0,
+                            RuntimeTotal: 0
+                        }
+                    }
+                })),
+                Bus: (config.Power?.Bus || []).map((b: any) => ({
                     Voltage: typeof b.Voltage === 'number' ? b.Voltage : parseFloat(String(b.Voltage)) || 0,
                     Current: 0
                 })),
@@ -238,28 +238,42 @@ class StatesController<TSection extends BaseSectionState<any> = BaseSectionState
                     Temp: 0,
                     Uptime: {
                         Hours: 0,
-                        Nominal: 50000,
+                        HoursMax: 50000,
                         OVCcount: 0,
                         OVTcount: 0
                     }
                 })),
-                Sections: (/*opts.sections*/ config.Sections ?? []).map((sec) => ({
-                    Name: sec.Name || 'Unknown',
-                    Uptime: { Hours: 0, Cycles: 0, Nominal: 100000 },
-                    /*Rows: Array.from({ length: sec.Rows?.length || 0 }, () => ({
-                        Uptime: { Hours: 0, Cycles: 0, Nominal: 100000 }
-                    })),
-                    Cols: Array.from({ length: sec.Cols?.length || 0 }, () => ({
-                        Uptime: { Hours: 0, Cycles: 0, Nominal: 100000 }
-                    })),*/
+                Sections: (config.Sections ?? []).map((sec) => ({
+                    Uptime: { Light: 0, LightMax: 50000 },
                     Cells: Array.from({ length: sec.Rows * sec.Cols || 0 }, () => ({
-                        Uptime: { Hours: 0, Cycles: 0, Nominal: 100000 }
+                        Uptime: {
+                            Cell: 0,
+                            CellMax: 100000,
+                            Door: 0,
+                            DoorMax: 100000,
+                            Light: 0,
+                            LightMax: 50000
+                        }
                     })),
                     Lift: sec.Type == SECTION_TYPE.SPIRAL ? {
-                        Uptime: { Hours: 0, Cycles: 0, Nominal: 100000 }
+                        Uptime: {
+                            Lift: 0,
+                            LiftMax: 100000,
+                            Motor: 0,
+                            MotorMax: 100000,
+                            Reducer: 0,
+                            ReducerMax: 100000,
+                            Drive: 0,
+                            DriveMax: 100000
+                        }
                     } : undefined,
                     DeliveryBox: sec.Type == SECTION_TYPE.SPIRAL ? {
-                        Uptime: { Hours: 0, Cycles: 0, Nominal: 100000 }
+                        Uptime: {
+                            Lock: 0,
+                            LockMax: 100000,
+                            Door: 0,
+                            DoorMax: 100000
+                        }
                     } : undefined
                 }))
             },

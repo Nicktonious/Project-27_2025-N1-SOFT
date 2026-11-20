@@ -7,7 +7,7 @@
     "Mains": {
       "$ref": "#/definitions/MainsConfig"
     },
-    "Buses": {
+    "Bus": {
       "type": "array",
       "description": "Список распределительных шин электропитания аппарата",
       "items": {
@@ -31,7 +31,7 @@
   },
   "required": [
     "Mains",
-    "Buses",
+    "Bus",
     "PSU"
   ],
   "additionalProperties": false,

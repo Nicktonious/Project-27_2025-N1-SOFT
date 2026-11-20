@@ -108,7 +108,7 @@
           "type": "string",
           "description": "IP-адрес конвертера в локальной сети"
         },
-        "Buses": {
+        "Bus": {
           "type": "object",
           "description": "Маппинг физических портов конвертера на идентификаторы шин RS485/CAN",
           "additionalProperties": {
@@ -120,7 +120,7 @@
         "ID",
         "Model",
         "IP",
-        "Buses"
+        "Bus"
       ],
       "additionalProperties": false
     },
