@@ -112,7 +112,7 @@ function updateIndexToc() {
 }
 
 // Автоматическая генерация монолитного содержания в index.md перед сборкой
-updateIndexToc();
+// updateIndexToc();
 
 // Формирование аргументов Pandoc
 const pandocArgs = [
