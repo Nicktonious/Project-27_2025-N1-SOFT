@@ -90,7 +90,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
     // =========================================================================
     describe('Включение мотора лифта: Elevate(), ElevateUp(), ElevateDown()', () => {
         it('ElevateUp() предварительно вызывает StopForce("STOP"), затем подает "UP" в liftMotorCtrl и дожидается рабочего тока', async () => {
-            emu.attachMotorBehavior({ workCurrent: emu.CURR.workOk });
+            emu.attachMotorBehavior();
 
             await lift.ElevateUp();
 
@@ -98,7 +98,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
         });
 
         it('ElevateDown() предварительно вызывает StopForce("STOP"), затем подает "DOWN" в liftMotorCtrl и дожидается рабочего тока', async () => {
-            emu.attachMotorBehavior({ workCurrent: emu.CURR.workOk });
+            emu.attachMotorBehavior();
 
             await lift.ElevateDown();
 
@@ -107,7 +107,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
 
         it('выбрасывает FAULTS.LIFT_CTRL_UNDEFINED, если еще до подачи команды на мотор ток уже находится в рабочем диапазоне (>= WORK_OK[0])', async () => {
             // Залипший ключ: даже при STOP ток остается рабочим
-            emu.attachMotorBehavior({ stopCurrent: emu.CURR.workOk });
+            emu.setStuckOnStop(true).attachMotorBehavior();
             emu.setCurrent(emu.CURR.workOk);
 
             await assert.rejects(
@@ -120,10 +120,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
         });
 
         it('выбрасывает FAULTS.LIFT_SHORT_CIRCUIT при обнаружении признаков КЗ после подачи команды движения', async () => {
-            emu.attachMotorBehavior({
-                workCurrent: emu.CURR.idle,
-                shortOnStart: true,
-            });
+            emu.setShortCircuit(true).attachMotorBehavior();
 
             await assert.rejects(
                 () => lift.ElevateUp(),
@@ -133,7 +130,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
 
         it('выбрасывает FAULTS.LIFT_NO_POWER, если после подачи команды движения ток не вырос до WORK_OK за время SLEEP_BETWEEN_STEPS', async () => {
             // Мотор не реагирует: ток остается в IDLE
-            emu.attachMotorBehavior({ workCurrent: emu.CURR.idle });
+            emu.setPower(false).attachMotorBehavior();
 
             await assert.rejects(
                 () => lift.ElevateUp(),
@@ -148,7 +145,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
     describe('Остановка мотора с контролем спада тока: Stop()', () => {
         it('отправляет "STOP" в liftMotorCtrl и завершается успешно, когда ток падает ниже WORK_OK[0]', async () => {
             emu.setCurrent(emu.CURR.workOk);
-            emu.attachMotorBehavior({ stopCurrent: emu.CURR.idle });
+            emu.attachMotorBehavior();
 
             await lift.Stop();
 
@@ -158,7 +155,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
         it('выбрасывает FAULTS.IO_PORT_ERR, если после команды "STOP" ток не упал до холостого хода за 500 мс', async () => {
             emu.setBottomTamper(true, { emit: false });
             // Ключ пробит: после команды STOP ток продолжает течь
-            emu.attachMotorBehavior({ stopCurrent: emu.CURR.workOk });
+            emu.setStuckOnStop(true).attachMotorBehavior();
 
             await assert.rejects(
                 () => lift.Stop(),

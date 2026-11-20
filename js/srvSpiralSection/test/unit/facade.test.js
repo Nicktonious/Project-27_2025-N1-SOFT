@@ -4,10 +4,11 @@ const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 
 const ClassVendingSectionFacade = require('../../js/srvVendingSectionFacade').default;
+const StatesController = require('../../../srvStatesController/js/srvSectionStateController').default;
+const { SpiralSectionState } = require('../../js/srvSpiralSectionStates');
 const {
     createSpiralMachineConfig,
     createInitialChannelsState,
-    createMockStatesController,
 } = require('../helpers/spiralSection.helper');
 const { ProxyChannelStub } = require('../../../../tests/helpers/ProxyChannelStub');
 const { AVAILABLE_STATE, SECTION_STATUS } = require('../../../srvStatesController/ts/IBaseSectionStates');
@@ -31,17 +32,14 @@ describe('ClassVendingSectionFacade — Тестирование бизнес-л
 
         stub.seed(createInitialChannelsState(config));
 
-        busState = {
-            Voltage: 'OK',
-            Current: 'OK',
-            PSU: 'OK',
-        };
-
-        statesController = createMockStatesController({
-            sectionId: '1',
-            config,
-            busState,
+        const secState = new SpiralSectionState({
+            ...config.Sections[0],
+            IOList: [],
         });
+        secState.ID = config.Sections[0].ID;
+
+        statesController = new StatesController({ portServices: [], sections: [secState] }, config);
+        busState = statesController.Machine.States.Bus[0];
         sectionState = statesController.Machine.States.Sections[0];
 
         logs = [];
@@ -99,6 +97,17 @@ describe('ClassVendingSectionFacade — Тестирование бизнес-л
             busState.Voltage = 'OK';
             assert.equal(facade.StateAdapter.IsBusOk(), true);
             assert.equal(facade.StateAdapter.IsSectionAvailable, true);
+        });
+
+        it('геттер getBusState корректно связывает StateAdapter с шиной из StatesController.Machine.States.Bus', () => {
+            assert.ok(busState, 'StatesController.Machine.States.Bus[0] должен быть инициализирован из Config.Power.Bus');
+            assert.equal(facade.StateAdapter.IsBusOk(), true);
+
+            busState.Current = 'OVERLOAD';
+            assert.equal(facade.StateAdapter.IsBusOk(), false);
+
+            busState.Current = 'OK';
+            assert.equal(facade.StateAdapter.IsBusOk(), true);
         });
 
         it('выбрасывает ошибку, если секция с указанным sectionId не найдена в Config', () => {

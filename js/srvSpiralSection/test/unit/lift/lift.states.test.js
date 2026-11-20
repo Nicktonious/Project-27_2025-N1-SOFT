@@ -33,7 +33,7 @@ describe('ClassSpiralSectionLift — управление состояниями
 
         stub = new ProxyChannelStub();
         emuLift = new Lift({ proxy: stub, channels });
-        emuLift.seedDefaultSensors();
+        emuLift.seedDefaultHardware();
 
         sectionState = createMockSectionState({ rows: SECTION_ROWS, cols: SECTION_COLS });
 

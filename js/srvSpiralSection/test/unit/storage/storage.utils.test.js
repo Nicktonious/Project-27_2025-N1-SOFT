@@ -44,7 +44,7 @@ describe('ClassSpiralSectionStorage — утилитарные и вспомог
 
         stub = new ProxyChannelStub();
         emuStorage = new SpiralSection({ proxy: stub, channels, size: { rows: ROWS, cols: COLS } });
-        emuStorage.seedDefaultSensors();
+        emuStorage.seedDefaultHardware();
 
         sectionState = createMockSectionState({ rows: ROWS, cols: COLS });
 

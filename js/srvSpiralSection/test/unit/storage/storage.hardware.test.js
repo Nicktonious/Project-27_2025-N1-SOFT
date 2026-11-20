@@ -112,7 +112,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
 
         it('MotorStep() выбрасывает StorageFault с кодом FAULTS.IO_DRIVER_ERR, если драйвер вернул поле error', async () => {
             const testCellIndex = 2;
-            emu.attachMatrixBehavior({ driverError: 'Modbus CRC error' });
+            emu.setDriverError('Modbus CRC error');
 
             await assert.rejects(
                 () => storage.MotorStep('On', { index: testCellIndex, step: MOTOR_STEP_GND }),
@@ -122,7 +122,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
 
         it('MotorStep() выбрасывает StorageFault с кодом FAULTS.IO_TIMEOUT, если драйвер не ответил за MOTOR_RES_MAX_TIME (1000 мс)', async () => {
             const testCellIndex = 3;
-            emu.attachMatrixBehavior({ silentAck: true });
+            emu.setSilentAck(true);
 
             await assert.rejects(
                 () => storage.MotorStep('On', { index: testCellIndex, step: MOTOR_STEP_GND }),
@@ -136,10 +136,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
     // =========================================================================
     describe('Двухшаговая коммутация мотора ячейки: MotorOnPhased(index) и MotorOff(index)', () => {
         it('MotorOnPhased() в ручном режиме выполняет Step 1 (GND), проверяет отсутствие пробоя и КЗ, затем выполняет Step 2 (V+) и проверяет появление рабочего тока', async () => {
-            emu.attachMatrixBehavior({
-                step1Current: emu.CURR.idle,
-                step2Current: emu.CURR.workOk,
-            });
+            emu.attachMatrixBehavior();
 
             await storage.RunMotor({
                 row: 1,
@@ -178,7 +175,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
         it('MotorOff() выполняет двухшаговое отключение (step 1 GND -> контроль падения тока -> step 2 V+)', async () => {
             const testCellIndex = 4;
             emu.setCurrent(emu.CURR.workOk);
-            emu.attachMatrixBehavior({ offStep1Current: emu.CURR.idle });
+            emu.attachMatrixBehavior();
 
             await storage.MotorOff(testCellIndex);
 
@@ -192,7 +189,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
             const testCellIndex = 4;
             emu.setCurrent(emu.CURR.workOk);
             // После step 1 ток остается равным рабочему (ключ пробит)
-            emu.attachMatrixBehavior({ offStep1Current: emu.CURR.workOk });
+            emu.setKeyStuckOnOff(true);
 
             await assert.rejects(
                 () => storage.MotorOff(testCellIndex),
@@ -215,7 +212,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
             const targetInd = storage.PosToInd(order);
 
             emu.setRowTamper(order.row, true);
-            emu.attachMatrixBehavior({ step1Current: emu.CURR.idle });
+            emu.attachMatrixBehavior();
 
             await storage.TestSpiral(order);
 
@@ -257,7 +254,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
             const order = { row: 0, column: 1 };
             const expectedInd = storage.PosToInd(order);
             // На первом шаге (только GND) ток уже скакнул до рабочего из-за пробоя верхнего ключа
-            emu.attachMatrixBehavior({ step1Current: emu.CURR.workOk });
+            emu.setKeyLeakOnGnd(true);
 
             await assert.rejects(
                 () => storage.TestSpiral(order),
@@ -386,10 +383,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
             storage.Events.on('fail', (cell, fault) => failEvents.push({ cell, fault }));
 
             // После подачи V+ (Step 2) ток остается равным току покоя IDLE
-            emu.attachMatrixBehavior({
-                step1Current: emu.CURR.idle,
-                step2Current: emu.CURR.idle,
-            });
+            emu.setCellNoPower(targetInd, true);
 
             await assert.rejects(
                 () => storage.Dispense(order),
