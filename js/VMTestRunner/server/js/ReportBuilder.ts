@@ -20,7 +20,6 @@ export class ScenarioReportBuilder {
 
     private readonly timeline: TimelineEvent[] = [];
     private readonly responses: FacadeResponseItem[] = [];
-    private readonly sectionResults: Array<{ ok: boolean; cell: { row: number; column: number } | null }> = [];
     private readonly triggeredFaults: Array<{ id: string; triggeredAtMs: number; actionType: string }> = [];
 
     constructor(scenarioName: string, onEvent: (ev: TimelineEvent) => void) {
@@ -61,11 +60,6 @@ export class ScenarioReportBuilder {
         });
     }
 
-    addResult(res: { ok: boolean; cell: { row: number; column: number } | null }): void {
-        this.sectionResults.push(res);
-        this.addEvent('result', `Результат секции: ok=${res.ok}`, { data: res });
-    }
-
     build(params: {
         aborted: boolean;
         timedOut: boolean;
@@ -79,7 +73,6 @@ export class ScenarioReportBuilder {
             aborted: params.aborted,
             timedOut: params.timedOut,
             responses: this.responses,
-            sectionResults: this.sectionResults,
             triggeredFaults: this.triggeredFaults,
             timeline: this.timeline,
             states: JSON.parse(JSON.stringify(params.statesController.Machine.States)),

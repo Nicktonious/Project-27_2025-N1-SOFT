@@ -10,10 +10,10 @@ export const HMI_PRESETS: Record<string, TestScenarioInput> = {
         order: {
             command: 'GetItem',
             cells: [
-                { row: 7, column: 10, quantity: 1 },
-                { row: 4, column: 4, quantity: 1 },
-                { row: 2, column: 3, quantity: 1 },
-                { row: 0, column: 4, quantity: 1 },
+                { row: 7, column: 10, quantity: 1, expectedResult: 'OK' },
+                { row: 4, column: 4, quantity: 1, expectedResult: 'OK' },
+                { row: 2, column: 3, quantity: 1, expectedResult: 'OK' },
+                { row: 0, column: 4, quantity: 1, expectedResult: 'OK' },
             ],
         },
         timeoutMs: 20000,
@@ -26,10 +26,10 @@ export const HMI_PRESETS: Record<string, TestScenarioInput> = {
         order: {
             command: 'GetItem',
             cells: [
-                { row: 7, column: 5, quantity: 1 },
-                { row: 4, column: 3, quantity: 3 },
-                { row: 2, column: 8, quantity: 1 },
-                { row: 0, column: 10, quantity: 1 },
+                { row: 7, column: 5, quantity: 1, expectedResult: 'OK' },
+                { row: 4, column: 3, quantity: 3, expectedResult: 'OK' },
+                { row: 2, column: 8, quantity: 1, expectedResult: 'OK' },
+                { row: 0, column: 10, quantity: 1, expectedResult: 'OK' },
             ],
         },
         timeoutMs: 25000,
@@ -39,15 +39,22 @@ export const HMI_PRESETS: Record<string, TestScenarioInput> = {
         name: 'Тест 2.1 — Нет питания моторов в ячейках 7 и 12 (ACTUATOR_NO_POWER)',
         description: 'Ячейки 4 (x3), 7 (x3), 12 (x1). Ячейка 4 успешна, ячейки 7 и 12 проваливаются с ACTUATOR_NO_POWER.',
         section: DEFAULT_SECTION,
-        emulator: { spiralNoPowerTargets: [6, 11] },
         order: {
             command: 'GetItem',
             cells: [
-                { row: 0, column: 3, quantity: 3 },
-                { row: 0, column: 6, quantity: 3 },
-                { row: 0, column: 11, quantity: 1 },
+                { row: 0, column: 3, quantity: 3, expectedResult: 'OK' },
+                { row: 0, column: 6, quantity: 3, expectedResult: 'FAIL' },
+                { row: 0, column: 11, quantity: 1, expectedResult: 'FAIL' },
             ],
         },
+        faults: [
+            {
+                id: 'actuator-no-power-cells-7-12',
+                enabled: true,
+                mode: 'atStart',
+                action: { type: 'patchEmulator', patch: { spiralNoPowerTargets: [6, 11] } },
+            },
+        ],
         timeoutMs: 25000,
     },
 
@@ -58,13 +65,14 @@ export const HMI_PRESETS: Record<string, TestScenarioInput> = {
         order: {
             command: 'GetItem',
             cells: [
-                { row: 7, column: 5, quantity: 1 },
-                { row: 2, column: 5, quantity: 1 },
+                { row: 7, column: 5, quantity: 1, expectedResult: 'FAIL' },
+                { row: 2, column: 5, quantity: 1, expectedResult: 'FAIL' },
             ],
         },
         faults: [
             {
                 id: 'lift-no-power-after-first',
+                enabled: true,
                 mode: 'runtime',
                 when: { type: 'onChannelSet', channel: 'Lift.MotorCtrl', occurrence: 2 },
                 delayMs: 30,
@@ -81,15 +89,16 @@ export const HMI_PRESETS: Record<string, TestScenarioInput> = {
         order: {
             command: 'GetItem',
             cells: [
-                { row: 7, column: 5, quantity: 1 },
-                { row: 4, column: 3, quantity: 1 },
-                { row: 2, column: 6, quantity: 1 },
-                { row: 2, column: 5, quantity: 1 },
+                { row: 7, column: 5, quantity: 1, expectedResult: 'FAIL' },
+                { row: 4, column: 3, quantity: 1, expectedResult: 'FAIL' },
+                { row: 2, column: 6, quantity: 1, expectedResult: 'FAIL' },
+                { row: 2, column: 5, quantity: 1, expectedResult: 'FAIL' },
             ],
         },
         faults: [
             {
                 id: 'lift-short-circuit',
+                enabled: true,
                 mode: 'runtime',
                 when: { type: 'onChannelSet', channel: 'Lift.MotorCtrl', occurrence: 2 },
                 delayMs: 30,
@@ -103,15 +112,22 @@ export const HMI_PRESETS: Record<string, TestScenarioInput> = {
         name: 'Тест 3.2 — КЗ во время второй выдачи (ACTUATOR_SHORT_CIRCUIT)',
         description: 'Ячейки 52, 5, 8. Ячейка 52 успешна, во время второй выдачи вызывается КЗ (ACTUATOR_SHORT_CIRCUIT), затем ИП восстанавливается.',
         section: DEFAULT_SECTION,
-        emulator: { spiralShortTargets: [4] },
         order: {
             command: 'GetItem',
             cells: [
-                { row: 4, column: 3, quantity: 1 },
-                { row: 0, column: 4, quantity: 1 },
-                { row: 0, column: 7, quantity: 1 },
+                { row: 4, column: 3, quantity: 1, expectedResult: 'OK' },
+                { row: 0, column: 4, quantity: 1, expectedResult: 'FAIL' },
+                { row: 0, column: 7, quantity: 1, expectedResult: 'FAIL' },
             ],
         },
+        faults: [
+            {
+                id: 'actuator-short-cell-5',
+                enabled: true,
+                mode: 'atStart',
+                action: { type: 'patchEmulator', patch: { spiralShortTargets: [4] } },
+            },
+        ],
         timeoutMs: 20000,
     },
 
@@ -122,14 +138,15 @@ export const HMI_PRESETS: Record<string, TestScenarioInput> = {
         order: {
             command: 'GetItem',
             cells: [
-                { row: 2, column: 3, quantity: 1 },
-                { row: 1, column: 5, quantity: 1 },
-                { row: 1, column: 3, quantity: 1 },
+                { row: 2, column: 3, quantity: 1, expectedResult: 'FAIL' },
+                { row: 1, column: 5, quantity: 1, expectedResult: 'FAIL' },
+                { row: 1, column: 3, quantity: 1, expectedResult: 'FAIL' },
             ],
         },
         faults: [
             {
                 id: 'open-door-during-lift',
+                enabled: true,
                 mode: 'runtime',
                 when: { type: 'onChannelSet', channel: 'Lift.MotorCtrl', match: 'UP', occurrence: 1 },
                 delayMs: 80,
@@ -146,14 +163,15 @@ export const HMI_PRESETS: Record<string, TestScenarioInput> = {
         order: {
             command: 'GetItem',
             cells: [
-                { row: 2, column: 3, quantity: 1 },
-                { row: 1, column: 3, quantity: 1 },
-                { row: 1, column: 5, quantity: 1 },
+                { row: 2, column: 3, quantity: 1, expectedResult: 'FAIL' },
+                { row: 1, column: 3, quantity: 1, expectedResult: 'FAIL' },
+                { row: 1, column: 5, quantity: 1, expectedResult: 'FAIL' },
             ],
         },
         faults: [
             {
                 id: 'open-door-during-spiral',
+                enabled: true,
                 mode: 'runtime',
                 when: { type: 'onChannelSet', channel: 'Storage.MatrixCtrl', occurrence: 1 },
                 delayMs: 80,

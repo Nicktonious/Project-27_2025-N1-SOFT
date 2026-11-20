@@ -55,7 +55,7 @@ export class ScenarioRunner extends EventEmitter2 {
 
         const { config, secConf } = resolveMachineAndSectionConfig(scenario, opts);
         const statesController = createStatesController(config, scenario.statesOverride, opts.statesController);
-        const { stub, emu } = createEmulatorEnv(config, secConf, scenario.channelsPatch);
+        const { stub, emu } = createEmulatorEnv(secConf, scenario.channelsPatch);
         const facade = createFacadeEnv(secConf, stub, statesController, report.addEvent);
         let dispatcher: FaultDispatcher | null = null;
 
@@ -65,19 +65,16 @@ export class ScenarioRunner extends EventEmitter2 {
             report.clearTimeline();
 
             facade.Section.Box.unlockTimeout = scenario.emulator.boxUnlockTimeoutSec;
-            const sim = emu.attachSectionSimulation(scenario.emulator);
+            emu.attachSectionSimulation(scenario.emulator);
 
             dispatcher = new FaultDispatcher({
                 stub,
                 statesController,
-                sim,
+                emu,
                 onFaultTriggered: (info) => report.addFault(info),
             });
 
             facade.Events.on('response', (msg: FacadeResponseItem) => report.addResponse(msg));
-            facade.Section.on('result', (res: { ok: boolean; cell: { row: number; column: number } | null }) =>
-                report.addResult(res)
-            );
 
             dispatcher.applyStartFaults(scenario.faults);
             dispatcher.armRuntimeFaults(scenario.faults);

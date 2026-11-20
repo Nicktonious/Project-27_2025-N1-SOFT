@@ -1,5 +1,5 @@
 import type StatesController from '#js/srvStatesController/js/srvSectionStateController.ts';
-import type { EmulatorSimulationHandle } from '#js/VMEmulator/index.js';
+import type { DeviceEmulator } from '#js/VMEmulator/index.js';
 import type { ProxyChannelStub } from '#root/tests/helpers/ProxyChannelStub.js';
 import { applyDeepPatch } from '../../shared/patch.js';
 import type { FaultAction, FaultRule } from '../../shared/scenario.schema.js';
@@ -13,13 +13,13 @@ function matchesValue(actual: unknown, expected: unknown): boolean {
 }
 
 /**
- * Компактный диспетчер рантайм-аварий поверх ProxyChannelStub, StatesController и симуляции эмулятора.
- * Ожидает реальные имена каналов (резолвятся на стороне клиента из MachineConfig).
+ * Компактный диспетчер рантайм-аварий поверх ProxyChannelStub, StatesController и DeviceEmulator.
+ * Ожидает реальные имена каналов (резолвятся из MachineConfig).
  */
 export class FaultDispatcher {
     private readonly stub: ProxyChannelStub;
     private readonly statesController: StatesController;
-    private readonly sim: EmulatorSimulationHandle;
+    private readonly emu: DeviceEmulator;
     private readonly onFaultTriggered?: (info: { id: string; actionType: string }) => void;
     private readonly timers = new Set<ReturnType<typeof setTimeout>>();
     private readonly unsubscribers: Array<() => void> = [];
@@ -27,12 +27,12 @@ export class FaultDispatcher {
     constructor(params: {
         stub: ProxyChannelStub;
         statesController: StatesController;
-        sim: EmulatorSimulationHandle;
+        emu: DeviceEmulator;
         onFaultTriggered?: (info: { id: string; actionType: string }) => void;
     }) {
         this.stub = params.stub;
         this.statesController = params.statesController;
-        this.sim = params.sim;
+        this.emu = params.emu;
         this.onFaultTriggered = params.onFaultTriggered;
     }
 
@@ -104,8 +104,7 @@ export class FaultDispatcher {
                 );
                 break;
             case 'patchEmulator':
-                Object.assign(this.sim.flags, action.patch);
-                this.sim.reattach();
+                this.emu.configure(action.patch);
                 break;
         }
     }

@@ -4,6 +4,7 @@ const OrderCellSchema = z.object({
     row: z.number().int().min(0),
     column: z.number().int().min(0),
     quantity: z.number().int().min(1).default(1),
+    expectedResult: z.enum(['OK', 'FAIL']).default('OK'),
 });
 
 const OrderSchema = z.discriminatedUnion('command', [
@@ -158,7 +159,7 @@ export interface FacadeResponseItem {
         ParentID: string;
         Timestamp: number;
         Target: string;
-        Cell: { row: number; column: number } | null;
+        Cell: { row: number; column: number, expectedResult?: 'OK' | 'FAIL' } | null;
         Result: 'OK' | 'FAIL';
     };
 }
@@ -170,7 +171,6 @@ export interface ScenarioReport {
     aborted: boolean;
     timedOut: boolean;
     responses: FacadeResponseItem[];
-    sectionResults: Array<{ ok: boolean; cell: { row: number; column: number } | null }>;
     triggeredFaults: Array<{ id: string; triggeredAtMs: number; actionType: string }>;
     timeline: TimelineEvent[];
     states: unknown;
