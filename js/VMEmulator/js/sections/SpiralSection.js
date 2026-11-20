@@ -1,25 +1,22 @@
-const { EventEmitter2 } = require('eventemitter2');
-const { STORAGE_CONSTANTS, COMMON_CONSTANTS } = require('../constants.js');
+const { BaseHardwareUnit } = require('../BaseHardwareUnit.js');
+const { LIFT_CONSTANTS, STORAGE_CONSTANTS, COMMON_CONSTANTS } = require('../constants.js');
 const { peekValueInRange } = require('../utils/emuUtils.js');
 
+const NOMINAL_VOLTAGE = LIFT_CONSTANTS.WORK_VOLTAGE ?? 24;
+
 /**
- * Эмулятор спирального хранилища (Storage), работающий напрямую через ProxyChannelStub.
+ * Эмулятор спирального хранилища (Storage) поверх ProxyChannelStub.
  */
-class SpiralSection {
+class SpiralSection extends BaseHardwareUnit {
     /**
      * @param {object} params
      * @param {import('../../../../tests/helpers/ProxyChannelStub.js').ProxyChannelStub} params.proxy
      * @param {import('../../../srvSpiralSection/js/srvSpiralSectionStorage.js').TypeSpiralSectionStorageChannels} params.channels
      * @param {{ rows: number, cols: number }} [params.size={ rows: 8, cols: 12 }]
-     * @param {EventEmitter2} [params.events]
-     * @param {Function} [params.log=console.log]
      */
-    constructor({ proxy, channels, size = { rows: 8, cols: 12 }, events, log = console.log }) {
-        this.proxy = proxy;
-        this.channels = channels;
+    constructor({ proxy, channels, size = { rows: 8, cols: 12 } }) {
+        super({ proxy, channels, currentSamples: 2, voltageSamples: 3 });
         this.size = size;
-        this.events = events ?? new EventEmitter2();
-        this.log = log;
 
         this.CURR = {
             idle: peekValueInRange(STORAGE_CONSTANTS.CURRENT_RANGE.IDLE),
@@ -28,18 +25,170 @@ class SpiralSection {
             short: peekValueInRange(STORAGE_CONSTANTS.CURRENT_RANGE.SHORT),
         };
 
-        this.pendingTimers = new Set();
         this.matrixListenerOff = null;
+        this.firstPulseDelayMs = 300 + STORAGE_CONSTANTS.TAMPER_DEBOUNCE + 80;
+        this.hasPower = true;
+        this.isShorted = false;
+        this.silentAck = false;
+        this.driverError = null;
+        this.suppressTamperPulse = false;
+        this.keyLeakOnGnd = false;
+        this.keyStuckOnOff = false;
+        this.noPowerTargets = new Set();
+        this.shortTargets = new Set();
+        this.runningTargets = new Set();
+        this._voltageDropped = false;
     }
 
-    _delay(ms) {
-        return new Promise((res) => {
-            const t = setTimeout(() => {
-                this.pendingTimers.delete(t);
-                res();
-            }, ms);
-            this.pendingTimers.add(t);
-        });
+    /**
+     * Включает или отключает питание всей матрицы моторов секции (моделирует `ACTUATOR_NO_POWER` на Step 2).
+     * @param {boolean} [enabled=true]
+     * @returns {this}
+     */
+    setPower(enabled = true) {
+        this.hasPower = Boolean(enabled);
+        return this;
+    }
+
+    /**
+     * Включает или отключает глобальное короткое замыкание на Step 1 для всех моторов матрицы.
+     * @param {boolean} [enabled=true]
+     * @returns {this}
+     */
+    setShortCircuit(enabled = true) {
+        this.isShorted = Boolean(enabled);
+        return this;
+    }
+
+    /**
+     * Устанавливает или снимает обрыв питания для конкретной ячейки по её линейному индексу (`ACTUATOR_NO_POWER`).
+     * @param {number} target Линейный индекс ячейки
+     * @param {boolean} [enabled=true]
+     * @returns {this}
+     */
+    setCellNoPower(target, enabled = true) {
+        if (enabled) this.noPowerTargets.add(target);
+        else this.noPowerTargets.delete(target);
+        return this;
+    }
+
+    /**
+     * Задаёт список линейных индексов ячеек с обрывом питания мотора (`ACTUATOR_NO_POWER`).
+     * @param {number[]} [targets=[]]
+     * @returns {this}
+     */
+    setNoPowerTargets(targets = []) {
+        this.noPowerTargets = new Set(Array.isArray(targets) ? targets : []);
+        return this;
+    }
+
+    /**
+     * Устанавливает или снимает короткое замыкание для конкретной ячейки по её линейному индексу (`ACTUATOR_SHORT_CIRCUIT`).
+     * @param {number} target Линейный индекс ячейки
+     * @param {boolean} [enabled=true]
+     * @returns {this}
+     */
+    setCellShortCircuit(target, enabled = true) {
+        if (enabled) this.shortTargets.add(target);
+        else this.shortTargets.delete(target);
+        return this;
+    }
+
+    /**
+     * Задаёт список линейных индексов ячеек с коротким замыканием на Step 1 (`ACTUATOR_SHORT_CIRCUIT`).
+     * @param {number[]} [targets=[]]
+     * @returns {this}
+     */
+    setShortTargets(targets = []) {
+        this.shortTargets = new Set(Array.isArray(targets) ? targets : []);
+        return this;
+    }
+
+    /**
+     * Эмулирует пробой верхнего ключа матрицы: появление рабочего тока `CURR.workOk` уже на Step 1 (только GND, `IO_PORT_ERR`).
+     * @param {boolean} [enabled=true]
+     * @returns {this}
+     */
+    setKeyLeakOnGnd(enabled = true) {
+        this.keyLeakOnGnd = Boolean(enabled);
+        return this;
+    }
+
+    /**
+     * Эмулирует пробой нижнего ключа при отключении мотора: сохранение рабочего тока `CURR.workOk` после `Off(step: 1)` (`ACTUATOR_SHORT_CIRCUIT`).
+     * @param {boolean} [enabled=true]
+     * @returns {this}
+     */
+    setKeyStuckOnOff(enabled = true) {
+        this.keyStuckOnOff = Boolean(enabled);
+        return this;
+    }
+
+    /**
+     * Подавляет подтверждение команд драйвера матрицы в `${matrixCtrlChannel}-value` (моделирует `IO_TIMEOUT`).
+     * @param {boolean} [enabled=true]
+     * @returns {this}
+     */
+    setSilentAck(enabled = true) {
+        this.silentAck = Boolean(enabled);
+        return this;
+    }
+
+    /**
+     * Задаёт текст ошибки драйвера матрицы, возвращаемый в поле `error` ответа (`IO_DRIVER_ERR`).
+     * @param {string|null} [error=null]
+     * @returns {this}
+     */
+    setDriverError(error = null) {
+        this.driverError = error;
+        return this;
+    }
+
+    /**
+     * Подавляет генерацию импульсов тампера при вращении мотора (моделирует заклинивание спирали `ERR_TAMPER`).
+     * @param {boolean} [enabled=true]
+     * @returns {this}
+     */
+    setSuppressTamperPulse(enabled = true) {
+        this.suppressTamperPulse = Boolean(enabled);
+        return this;
+    }
+
+    /**
+     * Настраивает тайминги вращения спирали.
+     * @param {{ firstPulseDelayMs?: number }} [opts]
+     * @returns {this}
+     */
+    setTimings({ firstPulseDelayMs } = {}) {
+        if (typeof firstPulseDelayMs === 'number') this.firstPulseDelayMs = firstPulseDelayMs;
+        return this;
+    }
+
+    /**
+     * Проверяет, активно ли короткое замыкание для указанной ячейки `target`.
+     * @param {number} target Линейный индекс ячейки
+     * @returns {boolean}
+     */
+    isCellShorted(target) {
+        return this.isShorted || this.shortTargets.has(target);
+    }
+
+    /**
+     * Проверяет, подано ли питание на мотор указанной ячейки `target`.
+     * @param {number} target Линейный индекс ячейки
+     * @returns {boolean}
+     */
+    isCellPowered(target) {
+        return this.hasPower && !this.noPowerTargets.has(target);
+    }
+
+    /**
+     * Проверяет, вращается ли мотор ячейки `target` с генерацией импульсов тампера.
+     * @param {number} target Линейный индекс ячейки
+     * @returns {boolean}
+     */
+    isCellRunning(target) {
+        return this.runningTargets.has(target) && !this.suppressTamperPulse;
     }
 
     /**
@@ -52,7 +201,7 @@ class SpiralSection {
 
         const initial = {};
         if (this.channels?.current) initial[this.channels.current] = this.CURR.idle;
-        if (this.channels?.voltage) initial[this.channels.voltage] = STORAGE_CONSTANTS.SUPPLY_VOLTAGE;
+        if (this.channels?.voltage) initial[this.channels.voltage] = NOMINAL_VOLTAGE;
         if (this.channels?.short) initial[this.channels.short] = 0;
         if (this.channels?.psuWork) initial[this.channels.psuWork] = 1;
         if (this.channels?.monSpirals) initial[this.channels.monSpirals] = null;
@@ -71,58 +220,10 @@ class SpiralSection {
         }
     }
 
-    /** Алиас `seedDefaultHardware()` для совместимости с утилитарными тестами */
-    seedDefaultSensors() {
-        this.seedDefaultHardware();
-    }
-
     /**
-     * Установка значения тока и прокачка буфера `_I_CurrBuffer` (size = 2).
-     * @param {number} ampValue
-     * @param {{ pushToBuffer?: boolean, samples?: number }} [opts]
-     */
-    setCurrent(ampValue, { pushToBuffer = true, samples = 2 } = {}) {
-        if (pushToBuffer) {
-            for (let i = 0; i < samples; i++) {
-                this.proxy.inject(this.channels.current, ampValue, { emit: true });
-            }
-        } else {
-            this.proxy.inject(this.channels.current, ampValue, { emit: false });
-        }
-    }
-
-    /**
-     * Подача импульса тока (например, пусковой бросок или кратковременная помеха) на время `durationMs`
-     * с последующим возвратом к значению `resumeCurrent`.
-     * @param {number} spikeCurrent
-     * @param {number} durationMs
-     * @param {number} [resumeCurrent]
-     */
-    async pulseCurrent(spikeCurrent, durationMs, resumeCurrent = this.CURR.workOk) {
-        this.setCurrent(spikeCurrent, { pushToBuffer: true });
-        await this._delay(durationMs);
-        this.setCurrent(resumeCurrent, { pushToBuffer: true });
-    }
-
-    /**
-     * Установка значения напряжения и прокачка буфера `_V_VoltBuffer` (size = 3).
-     * @param {number} voltValue
-     * @param {{ pushToBuffer?: boolean, samples?: number }} [opts]
-     */
-    setVoltage(voltValue, { pushToBuffer = true, samples = 3 } = {}) {
-        if (pushToBuffer) {
-            for (let i = 0; i < samples; i++) {
-                this.proxy.inject(this.channels.voltage, voltValue, { emit: true });
-            }
-        } else {
-            this.proxy.inject(this.channels.voltage, voltValue, { emit: false });
-        }
-    }
-
-    /**
-     * Установка сигнала тампера для указанного ряда (TAMPER_ON = 0, TAMPER_OFF = 1).
-     * @param {number} row
-     * @param {boolean} isOn
+     * Устанавливает состояние концевика тампера для указанного ряда (`TAMPER_ON = 0`, `TAMPER_OFF = 1`).
+     * @param {number} row Индекс ряда (0-based)
+     * @param {boolean} isOn `true` — спираль в исходном положении (`TAMPER_ON`), `false` — разомкнут (`TAMPER_OFF`)
      * @param {{ emit?: boolean }} [opts]
      */
     setRowTamper(row, isOn, { emit = true } = {}) {
@@ -131,10 +232,10 @@ class SpiralSection {
     }
 
     /**
-     * Генерирует одиночный оборот спирали (сход с концевика TAMPER_OFF -> возврат в TAMPER_ON)
-     * для указанного ряда `row`.
-     * @param {number} row
-     * @param {number} [pulseOffMs=15]
+     * Генерирует одиночный импульс оборота спирали (`TAMPER_OFF` -> пауза `pulseOffMs` -> `TAMPER_ON`).
+     * @param {number} row Индекс ряда (0-based)
+     * @param {number} [pulseOffMs=15] Длительность размыкания концевика в мс
+     * @returns {Promise<void>}
      */
     async pulseRowTamper(row, pulseOffMs = 15) {
         this.setRowTamper(row, false, { emit: true });
@@ -145,60 +246,27 @@ class SpiralSection {
     }
 
     /**
-     * Настраивает реакцию драйвера матрицы `matrixCtrlChannel` на вызовы `MotorStep`:
-     * - подтверждает команду через `${matrixCtrlChannel}-value` (если не включен `silentAck`)
-     * - управляет током на шагах `On(step: 1)`, `On(step: 2)` и `Off(step: 1/2)`
+     * Настраивает реакцию драйвера матрицы `matrixCtrlChannel` на вызовы `MotorStep` с учётом ООП-состояния.
+     * @param {{ onMotorFullStart?: ((target: number) => void) | null }} [opts]
+     * @returns {() => void} Функция отписки слушателя канала
      */
-    attachMatrixBehavior({
-        silentAck = false,
-        driverError = null,
-        step1Current = this.CURR.idle,
-        step2Current = this.CURR.workOk,
-        offStep1Current = this.CURR.idle,
-        shortOnStep1 = false,
-        onMotorFullStart = null,
-    } = {}) {
+    attachMatrixBehavior({ onMotorFullStart = null } = {}) {
         if (this.matrixListenerOff) {
             this.matrixListenerOff();
             this.matrixListenerOff = null;
         }
 
         this.matrixListenerOff = this.proxy.onSet(this.channels.matrixCtrlChannel, (payload) => {
-            if (silentAck) {
-                return;
-            }
+            if (this.silentAck) return;
 
             queueMicrotask(() => {
-                if (driverError) {
-                    this.proxy.emitChannelValue(this.channels.matrixCtrlChannel, { error: driverError });
+                if (this.driverError) {
+                    this.proxy.emitChannelValue(this.channels.matrixCtrlChannel, { error: this.driverError });
                     return;
                 }
 
                 this.proxy.emitChannelValue(this.channels.matrixCtrlChannel, { ok: true, cmd: payload });
-
-                if (!payload || typeof payload !== 'object') return;
-                const { target, cmd, args } = payload;
-                const step = args?.[0]?.step;
-
-                if (cmd === 'On' && step === 1) {
-                    if (shortOnStep1) {
-                        this.setCurrent(this.CURR.short);
-                        this.setVoltage(COMMON_CONSTANTS.MIN_VOLTAGE - 2);
-                    } else {
-                        this.setCurrent(step1Current);
-                    }
-                } else if (cmd === 'On' && step === 2) {
-                    this.setCurrent(step2Current);
-                    if (typeof onMotorFullStart === 'function') {
-                        onMotorFullStart(target);
-                    }
-                } else if (cmd === 'Off') {
-                    if (step === 1) {
-                        this.setCurrent(offStep1Current);
-                    } else {
-                        this.setCurrent(this.CURR.idle);
-                    }
-                }
+                this._handleMatrixCommand(payload, onMotorFullStart);
             });
         });
 
@@ -206,29 +274,99 @@ class SpiralSection {
     }
 
     /**
-     * Автоматическая симуляция вращения спирали на `rotationsCount` оборотов
-     * после полного двухшагового включения мотора (`cmd: 'On', step: 2`).
+     * Диспетчеризует команду драйвера матрицы по типу операции (`On` / `Off`).
+     * @param {{ target?: number, cmd?: string, args?: Array<{ step?: number }> }} payload
+     * @param {((target: number) => void) | null} onMotorFullStart
+     */
+    _handleMatrixCommand(payload, onMotorFullStart) {
+        if (!payload || typeof payload !== 'object') return;
+        const { target, cmd, args } = payload;
+        const step = args?.[0]?.step;
+
+        if (cmd === 'On') {
+            this._handleMotorOn(target, step, onMotorFullStart);
+        } else if (cmd === 'Off') {
+            this._handleMotorOff(target, step);
+        }
+    }
+
+    /**
+     * Обрабатывает двухшаговое включение мотора ячейки (`step: 1` — GND, `step: 2` — V+).
+     * @param {number | undefined} target Линейный индекс ячейки
+     * @param {number | undefined} step Номер шага коммутации (1 или 2)
+     * @param {((target: number) => void) | null} onMotorFullStart
+     */
+    _handleMotorOn(target, step, onMotorFullStart) {
+        if (step === 1) {
+            if (this.isCellShorted(target)) {
+                this._voltageDropped = true;
+                this.setCurrent(this.CURR.short);
+                this.setVoltage(COMMON_CONSTANTS.MIN_VOLTAGE - 2);
+                return;
+            }
+            this.setCurrent(this.keyLeakOnGnd ? this.CURR.workOk : this.CURR.idle);
+            return;
+        }
+
+        if (step === 2) {
+            if (!this.isCellPowered(target)) {
+                this.runningTargets.delete(target);
+                this.setCurrent(this.CURR.idle);
+                return;
+            }
+            this.runningTargets.add(target);
+            this.setCurrent(this.CURR.workOk);
+            onMotorFullStart?.(target);
+        }
+    }
+
+    /**
+     * Обрабатывает двухшаговое отключение мотора ячейки (`Off`), восстанавливая напряжение ИП после КЗ.
+     * @param {number | undefined} target Линейный индекс ячейки
+     * @param {number | undefined} step Номер шага отключения (1 или 2)
+     */
+    _handleMotorOff(target, step) {
+        this.runningTargets.delete(target);
+        if (this._voltageDropped) {
+            this._voltageDropped = false;
+            this.setVoltage(NOMINAL_VOLTAGE);
+        }
+        const nextCurrent = step === 1 && this.keyStuckOnOff ? this.CURR.workOk : this.CURR.idle;
+        this.setCurrent(nextCurrent);
+    }
+
+    /**
+     * Автоматическая симуляция вращения спирали:
+     * - если `rotationsCount` задан конечным числом — выполняет до `rotationsCount` оборотов;
+     * - если `rotationsCount = Infinity` — генерирует импульсы тампера реактивно, пока мотор ячейки включён (`isCellRunning`).
+     * @param {{ cols?: number, rotationsCount?: number, firstPulseDelayMs?: number, betweenPulsesMs?: number }} [opts]
+     * @returns {() => void} Функция отписки слушателя канала
      */
     simulateRotations({
         cols = this.size?.cols ?? 12,
-        rotationsCount = 1,
-        firstPulseDelayMs = 300 + STORAGE_CONSTANTS.TAMPER_DEBOUNCE + 80,
+        rotationsCount = Infinity,
+        firstPulseDelayMs = this.firstPulseDelayMs,
         betweenPulsesMs = 40,
     } = {}) {
+        const isFiniteCount = Number.isFinite(rotationsCount);
         return this.attachMatrixBehavior({
             onMotorFullStart: async (unitIndex) => {
                 const row = Math.floor(unitIndex / cols);
                 await this._delay(firstPulseDelayMs);
-                for (let i = 0; i < rotationsCount; i++) {
+                for (let i = 0; i < rotationsCount && this.isCellRunning(unitIndex); i++) {
                     await this.pulseRowTamper(row, 15);
                     if (i < rotationsCount - 1) {
-                        await this._delay(betweenPulsesMs);
+                        await this._delay(isFiniteCount ? betweenPulsesMs : firstPulseDelayMs);
                     }
                 }
             },
         });
     }
 
+    /**
+     * Возвращает текущие показания каналов тока и напряжения секции.
+     * @returns {{ current: unknown, voltage: unknown }}
+     */
     getState() {
         return {
             current: this.proxy?.GetValue(this.channels?.current),
@@ -236,17 +374,21 @@ class SpiralSection {
         };
     }
 
+    /**
+     * Отписывает слушатель канала матрицы, очищает активные моторы и останавливает все таймеры.
+     */
     cleanup() {
         if (this.matrixListenerOff) {
             this.matrixListenerOff();
             this.matrixListenerOff = null;
         }
-        for (const t of this.pendingTimers) {
-            clearTimeout(t);
-        }
-        this.pendingTimers.clear();
+        this.runningTargets.clear();
+        super.cleanup();
     }
 
+    /**
+     * Полный сброс состояния и таймеров спиральной секции.
+     */
     reset() {
         this.cleanup();
     }

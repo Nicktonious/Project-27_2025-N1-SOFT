@@ -1,23 +1,18 @@
-const { EventEmitter2 } = require('eventemitter2');
+const { BaseHardwareUnit } = require('../js/BaseHardwareUnit.js');
 const { LIFT_CONSTANTS, COMMON_CONSTANTS } = require('../js/constants.js');
 const { peekValueInRange } = require('../js/utils/emuUtils.js');
 
 /**
- * Эмулятор подсистемы лифта (Lift), работающий напрямую через ProxyChannelStub.
+ * Эмулятор подсистемы лифта (Lift) поверх ProxyChannelStub.
  */
-class Lift {
+class Lift extends BaseHardwareUnit {
     /**
      * @param {object} params
      * @param {import('../../../tests/helpers/ProxyChannelStub.js').ProxyChannelStub} params.proxy
      * @param {import('../../srvSpiralSection/js/srvSpiralSectionLift.js').TypeSpiralSectionLiftChannels} params.channels
-     * @param {EventEmitter2} [params.events]
-     * @param {Function} [params.log=console.log]
      */
-    constructor({ proxy, channels, events, log = console.log }) {
-        this.proxy = proxy;
-        this.channels = channels;
-        this.events = events ?? new EventEmitter2();
-        this.log = log;
+    constructor({ proxy, channels }) {
+        super({ proxy, channels, currentSamples: 5, voltageSamples: 4 });
 
         this.CURR = {
             idle: peekValueInRange(LIFT_CONSTANTS.CURRENT_RANGE.IDLE),
@@ -26,18 +21,59 @@ class Lift {
             short: peekValueInRange(LIFT_CONSTANTS.CURRENT_RANGE.SHORT),
         };
 
-        this.pendingTimers = new Set();
         this.motorListenerOff = null;
+        this.level = 0;
+        this.startDelayMs = 70;
+        this.stepIntervalMs = 30;
+        this.hasPower = true;
+        this.isShorted = false;
+        this.stuckOnStop = false;
+        this.suppressLevelSensor = false;
+        this.elevating = false;
     }
 
-    _delay(ms) {
-        return new Promise((res) => {
-            const t = setTimeout(() => {
-                this.pendingTimers.delete(t);
-                res();
-            }, ms);
-            this.pendingTimers.add(t);
-        });
+    setPower(enabled = true) {
+        this.hasPower = Boolean(enabled);
+        if (!this.hasPower) {
+            this.elevating = false;
+            this.setCurrent(this.CURR.idle);
+        }
+        return this;
+    }
+
+    setShortCircuit(enabled = true) {
+        this.isShorted = Boolean(enabled);
+        if (this.isShorted) {
+            this.elevating = false;
+        }
+        return this;
+    }
+
+    setStuckOnStop(enabled = true) {
+        this.stuckOnStop = Boolean(enabled);
+        return this;
+    }
+
+    setSuppressLevelSensor(enabled = true) {
+        this.suppressLevelSensor = Boolean(enabled);
+        return this;
+    }
+
+    setLevel(level) {
+        this.level = Math.max(0, Number(level) || 0);
+        return this;
+    }
+
+    setTimings({ startDelayMs, stepIntervalMs } = {}) {
+        if (typeof startDelayMs === 'number') this.startDelayMs = startDelayMs;
+        if (typeof stepIntervalMs === 'number') this.stepIntervalMs = stepIntervalMs;
+        return this;
+    }
+
+    isLiftMoving(expectedCmd) {
+        const currentCmd = this.proxy.GetValue(this.channels.liftMotorCtrl);
+        const cmdMatches = expectedCmd ? currentCmd === expectedCmd : currentCmd !== 'STOP';
+        return this.elevating && this.hasPower && !this.isShorted && cmdMatches;
     }
 
     /**
@@ -75,59 +111,6 @@ class Lift {
         this.proxy.seed(initial);
     }
 
-    /** Алиас `seedDefaultHardware()` для совместимости с утилитарными тестами */
-    seedDefaultSensors(opts) {
-        this.seedDefaultHardware(opts);
-    }
-
-    /**
-     * Установка точечного значения датчика тока и прокачка буфера `_I_CurrBuffer` (size = 5).
-     * @param {number} ampValue
-     * @param {{ pushToBuffer?: boolean, samples?: number }} [opts]
-     */
-    setCurrent(ampValue, { pushToBuffer = true, samples = 5 } = {}) {
-        if (pushToBuffer) {
-            for (let i = 0; i < samples; i++) {
-                this.proxy.inject(this.channels.current, ampValue, { emit: true });
-            }
-        } else {
-            this.proxy.inject(this.channels.current, ampValue, { emit: false });
-        }
-    }
-
-    /**
-     * Подача импульса тока (например, пусковой бросок или кратковременная помеха) на время `durationMs`
-     * с последующим возвратом к значению `resumeCurrent`.
-     * @param {number} spikeCurrent
-     * @param {number} durationMs
-     * @param {number} [resumeCurrent]
-     */
-    async pulseCurrent(spikeCurrent, durationMs, resumeCurrent = this.CURR.workOk) {
-        this.setCurrent(spikeCurrent, { pushToBuffer: true });
-        await this._delay(durationMs);
-        this.setCurrent(resumeCurrent, { pushToBuffer: true });
-    }
-
-    /**
-     * Установка напряжения ИП и прокачка буфера `_V_VoltBuffer` (size = 4).
-     * @param {number} voltValue
-     * @param {{ pushToBuffer?: boolean, samples?: number }} [opts]
-     */
-    setVoltage(voltValue, { pushToBuffer = true, samples = 4 } = {}) {
-        if (pushToBuffer) {
-            for (let i = 0; i < samples; i++) {
-                this.proxy.inject(this.channels.voltage, voltValue, { emit: true });
-            }
-        } else {
-            this.proxy.inject(this.channels.voltage, voltValue, { emit: false });
-        }
-    }
-
-    /**
-     * Переключение нижнего концевика лифта.
-     * @param {boolean} isOn
-     * @param {{ emit?: boolean }} [opts]
-     */
     setBottomTamper(isOn, { emit = true } = {}) {
         const val = isOn
             ? LIFT_CONSTANTS.LIFT_BOTTOM_TAMPER_ON
@@ -135,11 +118,6 @@ class Lift {
         this.proxy.inject(this.channels.liftBottomTamper, val, { emit });
     }
 
-    /**
-     * Генерация сигнала датчика уровня полки.
-     * @param {boolean} isOn
-     * @param {{ emit?: boolean }} [opts]
-     */
     setLevelSensor(isOn, { emit = true } = {}) {
         const val = isOn
             ? LIFT_CONSTANTS.LIFT_LEVEL_ON
@@ -147,17 +125,10 @@ class Lift {
         this.proxy.inject(this.channels.liftLevelSensor, val, { emit });
     }
 
-    /**
-     * Срабатывание верхнего аварийного концевика.
-     */
     triggerTopTamper() {
         this.proxy.inject(this.channels.liftTopTamper, LIFT_CONSTANTS.LIFT_BOTTOM_TAMPER_ON, { emit: true });
     }
 
-    /**
-     * Одиночный импульс датчика уровня полки (0 -> 1 -> 0).
-     * @param {number} [pulseWidthMs=15]
-     */
     async pulseLevelSensor(pulseWidthMs = 15) {
         this.setLevelSensor(false, { emit: true });
         this.setLevelSensor(true, { emit: true });
@@ -168,16 +139,9 @@ class Lift {
     }
 
     /**
-     * Авто-реакция привода лифта на команды `liftMotorCtrl`:
-     * - при `'UP'` / `'DOWN'` подает ток `workCurrent` (или сценарий КЗ)
-     * - при `'STOP'` опускает ток до `stopCurrent`
+     * Авто-реакция привода лифта на команды `liftMotorCtrl` с учётом ООП-состояния (`hasPower`, `isShorted`, `stuckOnStop`).
      */
-    attachMotorBehavior({
-        workCurrent = this.CURR.workOk,
-        stopCurrent = this.CURR.idle,
-        shortOnStart = false,
-        onStartMove = null,
-    } = {}) {
+    attachMotorBehavior({ onStartMove = null } = {}) {
         if (this.motorListenerOff) {
             this.motorListenerOff();
             this.motorListenerOff = null;
@@ -188,17 +152,23 @@ class Lift {
                 if (cmd === 'UP') {
                     this.setBottomTamper(false, { emit: true });
                 }
-                if (shortOnStart) {
+                if (this.isShorted) {
+                    this.elevating = false;
                     this.setCurrent(this.CURR.idle);
                     this.setVoltage(COMMON_CONSTANTS.MIN_VOLTAGE - 2);
                     return;
                 }
-                this.setCurrent(workCurrent);
-                if (typeof onStartMove === 'function') {
-                    onStartMove(cmd);
+                if (!this.hasPower) {
+                    this.elevating = false;
+                    this.setCurrent(this.CURR.idle);
+                    return;
                 }
+                this.elevating = true;
+                this.setCurrent(this.CURR.workOk);
+                onStartMove?.(cmd);
             } else if (cmd === 'STOP') {
-                this.setCurrent(stopCurrent);
+                this.elevating = false;
+                this.setCurrent(this.stuckOnStop ? this.CURR.workOk : this.CURR.idle);
             }
         });
 
@@ -206,20 +176,39 @@ class Lift {
     }
 
     /**
-     * Автоматическая симуляция прохождения `stepsCount` уровней с интервалом `stepIntervalMs`,
-     * либо замыкания нижнего концевика при движении вниз к 0-му уровню.
+     * Симуляция движения лифта:
+     * - если `stepsCount` задан конечным числом — проходит ровно `stepsCount` уровней (и при `reachBottom` замыкает нижний концевик);
+     * - если `stepsCount = Infinity` — реактивно движется с отслеживанием `this.level` до команды `STOP` или `level === 0`.
      */
-    simulateTravel({ stepsCount = 0, reachBottom = false, startDelayMs = 70, stepIntervalMs = 25 } = {}) {
+    simulateTravel({
+        stepsCount = Infinity,
+        reachBottom = !Number.isFinite(stepsCount),
+        startDelayMs = this.startDelayMs,
+        stepIntervalMs = this.stepIntervalMs,
+    } = {}) {
+        const isReactive = !Number.isFinite(stepsCount);
         return this.attachMotorBehavior({
             onStartMove: async (cmd) => {
                 await this._delay(startDelayMs);
-                for (let i = 0; i < stepsCount; i++) {
-                    if (this.proxy.GetValue(this.channels.liftMotorCtrl) === 'STOP') return;
-                    await this.pulseLevelSensor(10);
+
+                for (let i = 0; i < stepsCount && this.isLiftMoving(cmd); i++) {
+                    if (!this.suppressLevelSensor) {
+                        if (cmd === 'UP') {
+                            this.level++;
+                            await this.pulseLevelSensor(10);
+                        } else if (cmd === 'DOWN') {
+                            this.level = Math.max(0, this.level - 1);
+                            if (isReactive && this.level === 0 && reachBottom) {
+                                this.setBottomTamper(true, { emit: true });
+                                return;
+                            }
+                            await this.pulseLevelSensor(10);
+                        }
+                    }
                     await this._delay(stepIntervalMs);
                 }
-                if (reachBottom && cmd === 'DOWN') {
-                    if (this.proxy.GetValue(this.channels.liftMotorCtrl) === 'STOP') return;
+
+                if (!isReactive && reachBottom && cmd === 'DOWN' && this.isLiftMoving(cmd)) {
                     this.setBottomTamper(true, { emit: true });
                 }
             },
@@ -228,6 +217,7 @@ class Lift {
 
     getState() {
         return {
+            level: this.level,
             current: this.proxy?.GetValue(this.channels?.current),
             voltage: this.proxy?.GetValue(this.channels?.voltage),
             liftBottomTamper: this.proxy?.GetValue(this.channels?.liftBottomTamper),
@@ -240,14 +230,8 @@ class Lift {
             this.motorListenerOff();
             this.motorListenerOff = null;
         }
-        for (const t of this.pendingTimers) {
-            clearTimeout(t);
-        }
-        this.pendingTimers.clear();
-    }
-
-    reset() {
-        this.cleanup();
+        this.elevating = false;
+        super.cleanup();
     }
 }
 

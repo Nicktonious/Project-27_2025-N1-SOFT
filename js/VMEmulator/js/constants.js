@@ -1,6 +1,6 @@
 const {
     LIFT_CONSTANTS,
-    STORAGE_CONSTANSTS,
+    STORAGE_CONSTANTS,
     COMMON_CONSTANTS,
     FAULTS,
     BOX_CONSTANTS,
@@ -9,7 +9,7 @@ const { CELL_CONSTANTS, CELL_FAULTS } = require('./sections/CellSectionConstants
 
 module.exports = {
     LIFT_CONSTANTS,
-    STORAGE_CONSTANSTS,
+    STORAGE_CONSTANTS,
     COMMON_CONSTANTS,
     FAULTS,
     CELL_CONSTANTS,
