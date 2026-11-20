@@ -5,12 +5,19 @@ import { Badge } from '../ui/Badge.tsx';
 import { JsonViewer } from '../ui/JsonViewer.tsx';
 import styles from './ResultsPanel.module.css';
 
+export interface ExpectedCellItem {
+    row?: number;
+    column?: number;
+    expectedResult?: 'OK' | 'FAIL';
+}
+
 interface ResultsPanelProps {
     runId: string | null;
     status: RunStatus;
     timeline: TimelineEvent[];
     report: ScenarioReport | null;
     error: string | null;
+    expectedCells?: ExpectedCellItem[];
 }
 
 const STATUS_META: Record<RunStatus, { label: string; tone: 'neutral' | 'info' | 'success' | 'warning' | 'danger' }> = {
@@ -29,8 +36,40 @@ function getTimelineMsgClass(ev: TimelineEvent): string | undefined {
     return undefined;
 }
 
-export function ResultsPanel({ runId, status, timeline, report, error }: ResultsPanelProps) {
+export function ResultsPanel({
+    runId,
+    status,
+    timeline,
+    report,
+    error,
+    expectedCells = [],
+}: ResultsPanelProps) {
     const meta = STATUS_META[status];
+
+    const comparisonRows = (() => {
+        if (!report) return [];
+        if (expectedCells.length === 0) {
+            return report.responses.map((item, idx) => ({
+                key: `${item.Response.ID}-${idx}`,
+                label: item.Response.Cell
+                    ? `[${item.Response.Cell.row}:${item.Response.Cell.column}]`
+                    : item.Response.Target,
+                expected: undefined as 'OK' | 'FAIL' | undefined,
+                actual: item.Response.Result,
+            }));
+        }
+        return expectedCells.map((cell, idx) => {
+            const matched = report.responses.find(
+                (r) => r.Response.Cell?.row === cell.row && r.Response.Cell?.column === cell.column
+            );
+            return {
+                key: `${cell.row}-${cell.column}-${idx}`,
+                label: `[${cell.row}:${cell.column}]`,
+                expected: cell.expectedResult ?? 'OK',
+                actual: matched?.Response.Result,
+            };
+        });
+    })();
 
     return (
         <div className={styles.card}>
@@ -62,41 +101,63 @@ export function ResultsPanel({ runId, status, timeline, report, error }: Results
                         </div>
                     </div>
 
-                    {report.responses.length > 0 && (
-                        <div>
-                            <h4 className={styles.sectionTitle}>Ответы Facade ({report.responses.length})</h4>
-                            <div className={styles.list}>
-                                {report.responses.map((item, idx) => (
-                                    <div key={`${item.Response.ID}-${idx}`} className={styles.rowItem}>
-                                        <span className={styles.mono}>
-                                            {item.Response.Target}
-                                            {item.Response.Cell
-                                                ? ` [${item.Response.Cell.row}:${item.Response.Cell.column}]`
-                                                : ''}
-                                        </span>
-                                        <Badge tone={item.Response.Result === 'OK' ? 'success' : 'danger'}>
-                                            {item.Response.Result}
-                                        </Badge>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
+                    <div>
+                        <h4 className={styles.sectionTitle}>РЕЗУЛЬТАТ ({report.responses.length})</h4>
+                        {comparisonRows.length > 0 && (
+                            <table className={styles.compareTable}>
+                                <thead>
+                                    <tr>
+                                        <th>Ячейка</th>
+                                        <th>Ожидаемый</th>
+                                        <th>Фактический</th>
+                                        <th>Итог</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {comparisonRows.map((row) => {
+                                        const isMatch = row.expected && row.actual ? row.expected === row.actual : null;
+                                        return (
+                                            <tr key={row.key}>
+                                                <td className={styles.mono}>{row.label}</td>
+                                                <td>
+                                                    {row.expected ? (
+                                                        <Badge tone={row.expected === 'OK' ? 'success' : 'danger'}>
+                                                            {row.expected === 'FAIL' ? 'FAILED' : 'OK'}
+                                                        </Badge>
+                                                    ) : (
+                                                        '—'
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {row.actual ? (
+                                                        <Badge tone={row.actual === 'OK' ? 'success' : 'danger'}>
+                                                            {row.actual === 'FAIL' ? 'FAILED' : 'OK'}
+                                                        </Badge>
+                                                    ) : (
+                                                        <Badge tone="neutral">Нет ответа</Badge>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {isMatch === null ? (
+                                                        '—'
+                                                    ) : (
+                                                        <Badge tone={isMatch ? 'success' : 'danger'}>
+                                                            {isMatch ? 'Совпало' : 'Расхождение'}
+                                                        </Badge>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        )}
+                    </div>
 
-                    {report.sectionResults.length > 0 && (
-                        <div>
-                            <h4 className={styles.sectionTitle}>Результаты секции ({report.sectionResults.length})</h4>
-                            <div className={styles.list}>
-                                {report.sectionResults.map((res, idx) => (
-                                    <div key={idx} className={styles.rowItem}>
-                                        <span className={styles.mono}>
-                                            {res.cell ? `Ячейка [${res.cell.row}:${res.cell.column}]` : 'Секция'}
-                                        </span>
-                                        <Badge tone={res.ok ? 'success' : 'danger'}>{res.ok ? 'OK' : 'FAIL'}</Badge>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                    {report.responses.length > 0 && (
+                        <Accordion title="Полный JSON-ответ Response" defaultOpen={false}>
+                            <JsonViewer value={report.responses} collapsed={2} />
+                        </Accordion>
                     )}
 
                     {report.triggeredFaults.length > 0 && (

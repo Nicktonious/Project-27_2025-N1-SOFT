@@ -80,3 +80,17 @@
     font-size: var(--font-s);
     color: var(--text-muted);
 }
+
+.radioGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.radioRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+}

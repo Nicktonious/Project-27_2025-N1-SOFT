@@ -51,7 +51,7 @@ export function OrderSection() {
         if (nextCmd === 'GetItem' || nextCmd === 'RotateSpiral') {
             setValue(
                 'order',
-                { command: nextCmd, cells: [{ row: 0, column: 0, quantity: 1 }] },
+                { command: nextCmd, cells: [{ row: 0, column: 0, quantity: 1, expectedResult: 'OK' }] },
                 { shouldDirty: true, shouldValidate: true }
             );
         } else if (nextCmd === 'SetLiftLevel') {
@@ -109,7 +109,10 @@ export function OrderSection() {
                 <>
                     <div className={styles.itemHeader}>
                         <span className={styles.subTitle}>Ячейки заказа (order.cells)</span>
-                        <Button size="sm" onClick={() => append({ row: 0, column: 0, quantity: 1 })}>
+                        <Button
+                            size="sm"
+                            onClick={() => append({ row: 0, column: 0, quantity: 1, expectedResult: 'OK' })}
+                        >
                             + Добавить ячейку
                         </Button>
                     </div>
@@ -143,6 +146,27 @@ export function OrderSection() {
                                     error={cellsOrderErrors?.cells?.[idx]?.quantity?.message}
                                     {...register(`order.cells.${idx}.quantity`, { valueAsNumber: true })}
                                 />
+                            </div>
+                            <div className={styles.radioGroup}>
+                                <span className={styles.subTitle}>Ожидаемый</span>
+                                <div className={styles.radioRow}>
+                                    <label className={styles.checkLabel}>
+                                        <input
+                                            type="radio"
+                                            value="OK"
+                                            {...register(`order.cells.${idx}.expectedResult`)}
+                                        />
+                                        OK
+                                    </label>
+                                    <label className={styles.checkLabel}>
+                                        <input
+                                            type="radio"
+                                            value="FAIL"
+                                            {...register(`order.cells.${idx}.expectedResult`)}
+                                        />
+                                        FAILED
+                                    </label>
+                                </div>
                             </div>
                             <Button variant="danger" size="sm" onClick={() => remove(idx)}>
                                 Удалить

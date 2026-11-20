@@ -128,3 +128,21 @@
 .msgOk {
     color: var(--color-success);
 }
+
+.compareTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-s);
+}
+
+.compareTable th,
+.compareTable td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-default);
+}
+
+.compareTable th {
+    color: var(--text-muted);
+    font-weight: 600;
+}

@@ -166,6 +166,11 @@ export function AppShell() {
                             timeline={testRun.timeline}
                             report={testRun.report}
                             error={testRun.error}
+                            expectedCells={
+                                values.order?.command === 'GetItem' || values.order?.command === 'RotateSpiral'
+                                    ? values.order.cells
+                                    : []
+                            }
                         />
                     </aside>
                 </main>

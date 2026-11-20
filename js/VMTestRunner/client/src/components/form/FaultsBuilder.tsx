@@ -232,24 +232,72 @@ export function FaultsBuilder() {
                         )}
 
                         {actionType === 'patchEmulator' && (
-                            <div className={styles.checkGrid}>
-                                {EMULATOR_FLAGS.map((flag) => (
-                                    <label key={flag.key} className={styles.checkLabel}>
-                                        <input
-                                            type="checkbox"
-                                            checked={Boolean(emuPatch[flag.key])}
-                                            onChange={(e) =>
-                                                setValue(
-                                                    `faults.${idx}.action.patch`,
-                                                    { ...emuPatch, [flag.key]: e.target.checked },
-                                                    { shouldDirty: true }
-                                                )
-                                            }
-                                        />
-                                        {flag.label}
-                                    </label>
-                                ))}
-                            </div>
+                            <>
+                                <div className={styles.checkGrid}>
+                                    {EMULATOR_FLAGS.map((flag) => (
+                                        <label key={flag.key} className={styles.checkLabel}>
+                                            <input
+                                                type="checkbox"
+                                                checked={Boolean(emuPatch[flag.key])}
+                                                onChange={(e) =>
+                                                    setValue(
+                                                        `faults.${idx}.action.patch`,
+                                                        { ...emuPatch, [flag.key]: e.target.checked },
+                                                        { shouldDirty: true }
+                                                    )
+                                                }
+                                            />
+                                            {flag.label}
+                                        </label>
+                                    ))}
+                                </div>
+                                <div className={styles.grid2}>
+                                    <Input
+                                        key={`${field.id}-nopower`}
+                                        label="Индексы ячеек без питания (spiralNoPowerTargets)"
+                                        placeholder="например: 6, 11"
+                                        defaultValue={
+                                            Array.isArray(emuPatch.spiralNoPowerTargets)
+                                                ? emuPatch.spiralNoPowerTargets.join(', ')
+                                                : ''
+                                        }
+                                        onBlur={(e) => {
+                                            const nums = e.target.value
+                                                .split(',')
+                                                .map((s) => s.trim())
+                                                .filter(Boolean)
+                                                .map(Number)
+                                                .filter((n) => Number.isInteger(n) && n >= 0);
+                                            const nextPatch = { ...emuPatch };
+                                            if (nums.length > 0) nextPatch.spiralNoPowerTargets = nums;
+                                            else delete nextPatch.spiralNoPowerTargets;
+                                            setValue(`faults.${idx}.action.patch`, nextPatch, { shouldDirty: true });
+                                        }}
+                                    />
+                                    <Input
+                                        key={`${field.id}-short`}
+                                        label="Индексы ячеек с КЗ (spiralShortTargets)"
+                                        placeholder="например: 4"
+                                        defaultValue={
+                                            Array.isArray(emuPatch.spiralShortTargets)
+                                                ? emuPatch.spiralShortTargets.join(', ')
+                                                : ''
+                                        }
+                                        onBlur={(e) => {
+                                            const nums = e.target.value
+                                                .split(',')
+                                                .map((s) => s.trim())
+                                                .filter(Boolean)
+                                                .map(Number)
+                                                .filter((n) => Number.isInteger(n) && n >= 0);
+                                            const nextPatch = { ...emuPatch };
+                                            if (nums.length > 0) nextPatch.spiralShortTargets = nums;
+                                            else delete nextPatch.spiralShortTargets;
+                                            setValue(`faults.${idx}.action.patch`, nextPatch, { shouldDirty: true });
+                                        }}
+                                    />
+                                </div>
+                            </>
                         )}
                     </div>
                 );
