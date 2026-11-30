@@ -8,28 +8,129 @@
       "type": "array",
       "description": "Список сетевых шлюзов и конвертеров интерфейсов (Ethernet to RS485/CAN)",
       "items": {
-        "$ref": "#/definitions/GatewayConfig"
+        "title": "GatewayConfig",
+        "description": "Конфигурация сетевого конвертера интерфейсов (шлюза)",
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "Уникальный идентификатор шлюза"
+          },
+          "Model": {
+            "type": "string",
+            "description": "Модель конвертера"
+          },
+          "IP": {
+            "type": "string",
+            "description": "IP-адрес конвертера в локальной сети"
+          },
+          "Bus": {
+            "type": "object",
+            "description": "Маппинг физических портов конвертера на идентификаторы шин RS485/CAN",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ID",
+          "Model",
+          "IP",
+          "Bus"
+        ],
+        "additionalProperties": false
       }
     },
     "RS485": {
       "type": "array",
       "description": "Список шин RS485",
       "items": {
-        "$ref": "#/definitions/RS485BusConfig"
+        "title": "RS485BusConfig",
+        "description": "Конфигурация полевой шины RS485 (MODBUS/RTU)",
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "Идентификатор шины RS485"
+          },
+          "Master": {
+            "type": "string",
+            "description": "Мастер-устройство ('hubLow', 'ICP-CON2' и т.д.)"
+          },
+          "Port": {
+            "type": "string",
+            "description": "Имя порта на мастере (например, 'PORT1', 'com1')"
+          },
+          "Baud": {
+            "type": "number",
+            "description": "Скорость работы порта (бод)"
+          },
+          "TCPPort": {
+            "type": "number",
+            "description": "TCP-порт для шлюзов Ethernet-to-Serial (опционально)"
+          }
+        },
+        "required": [
+          "ID",
+          "Master",
+          "Port",
+          "Baud"
+        ],
+        "additionalProperties": false
       }
     },
     "CAN": {
       "type": "array",
       "description": "Список шин CAN",
       "items": {
-        "$ref": "#/definitions/CanBusConfig"
+        "title": "CanBusConfig",
+        "description": "Конфигурация полевой шины CAN",
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "Идентификатор шины CAN"
+          },
+          "Master": {
+            "type": "string",
+            "description": "Мастер-устройство"
+          },
+          "Port": {
+            "type": "string",
+            "description": "Имя интерфейса (например, 'can0')"
+          },
+          "Bitrate": {
+            "type": "number",
+            "description": "Скорость шины CAN (бод)"
+          }
+        },
+        "required": [
+          "ID"
+        ],
+        "additionalProperties": false
       }
     },
     "TCP": {
       "type": "array",
       "description": "Список шин MODBUS/TCP",
       "items": {
-        "$ref": "#/definitions/TcpBusConfig"
+        "title": "TcpBusConfig",
+        "description": "Конфигурация сетевой полевой шины MODBUS/TCP",
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "Идентификатор шины TCP"
+          },
+          "SubNet": {
+            "type": "string",
+            "description": "Подсеть MODBUS/TCP"
+          }
+        },
+        "required": [
+          "SubNet"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -40,30 +141,20 @@
   ],
   "additionalProperties": false,
   "definitions": {
-    "CONTROL_PROTOCOL": {
-      "title": "CONTROL_PROTOCOL",
-      "description": "Протокол подключения и управления устройством",
-      "type": "string",
-      "enum": [
-        "ModbusRTU",
-        "ModbusTCP",
-        "HTTP",
-        "CAN"
-      ],
-      "tsEnumNames": [
-        "MODBUS_RTU",
-        "MODBUS_TCP",
-        "HTTP",
-        "CAN"
-      ]
-    },
     "ControlConfig": {
       "title": "ControlConfig",
       "description": "Параметры рабочего канала связи и управления устройством в АСУ",
       "type": "object",
       "properties": {
         "Protocol": {
-          "$ref": "#/definitions/CONTROL_PROTOCOL"
+          "type": "string",
+          "enum": [
+            "ModbusRTU",
+            "ModbusTCP",
+            "HTTP",
+            "CAN"
+          ],
+          "description": "Протокол подключения и управления устройством"
         },
         "Bus": {
           "type": "string",
@@ -91,39 +182,6 @@
       ],
       "additionalProperties": false
     },
-    "GatewayConfig": {
-      "title": "GatewayConfig",
-      "description": "Конфигурация сетевого конвертера интерфейсов (шлюза)",
-      "type": "object",
-      "properties": {
-        "ID": {
-          "type": "string",
-          "description": "Уникальный идентификатор шлюза"
-        },
-        "Model": {
-          "type": "string",
-          "description": "Модель конвертера"
-        },
-        "IP": {
-          "type": "string",
-          "description": "IP-адрес конвертера в локальной сети"
-        },
-        "Bus": {
-          "type": "object",
-          "description": "Маппинг физических портов конвертера на идентификаторы шин RS485/CAN",
-          "additionalProperties": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "ID",
-        "Model",
-        "IP",
-        "Bus"
-      ],
-      "additionalProperties": false
-    },
     "FieldRef": {
       "title": "FieldRef",
       "description": "Ссылка на подключение устройства к полевой шине (устаревший формат, используйте ControlConfig)",
@@ -141,86 +199,6 @@
       "required": [
         "ref",
         "ID"
-      ],
-      "additionalProperties": false
-    },
-    "RS485BusConfig": {
-      "title": "RS485BusConfig",
-      "description": "Конфигурация полевой шины RS485 (MODBUS/RTU)",
-      "type": "object",
-      "properties": {
-        "ID": {
-          "type": "string",
-          "description": "Идентификатор шины RS485"
-        },
-        "Master": {
-          "type": "string",
-          "description": "Мастер-устройство ('hubLow', 'ICP-CON2' и т.д.)"
-        },
-        "Port": {
-          "type": "string",
-          "description": "Имя порта на мастере (например, 'PORT1', 'com1')"
-        },
-        "Baud": {
-          "type": "number",
-          "description": "Скорость работы порта (бод)"
-        },
-        "TCPPort": {
-          "type": "number",
-          "description": "TCP-порт для шлюзов Ethernet-to-Serial (опционально)"
-        }
-      },
-      "required": [
-        "ID",
-        "Master",
-        "Port",
-        "Baud"
-      ],
-      "additionalProperties": false
-    },
-    "CanBusConfig": {
-      "title": "CanBusConfig",
-      "description": "Конфигурация полевой шины CAN",
-      "type": "object",
-      "properties": {
-        "ID": {
-          "type": "string",
-          "description": "Идентификатор шины CAN"
-        },
-        "Master": {
-          "type": "string",
-          "description": "Мастер-устройство"
-        },
-        "Port": {
-          "type": "string",
-          "description": "Имя интерфейса (например, 'can0')"
-        },
-        "Bitrate": {
-          "type": "number",
-          "description": "Скорость шины CAN (бод)"
-        }
-      },
-      "required": [
-        "ID"
-      ],
-      "additionalProperties": false
-    },
-    "TcpBusConfig": {
-      "title": "TcpBusConfig",
-      "description": "Конфигурация сетевой полевой шины MODBUS/TCP",
-      "type": "object",
-      "properties": {
-        "ID": {
-          "type": "string",
-          "description": "Идентификатор шины TCP"
-        },
-        "SubNet": {
-          "type": "string",
-          "description": "Подсеть MODBUS/TCP"
-        }
-      },
-      "required": [
-        "SubNet"
       ],
       "additionalProperties": false
     }

@@ -24,10 +24,121 @@
       "additionalProperties": false
     },
     "Router": {
-      "$ref": "#/definitions/RouterConfig"
+      "title": "RouterConfig",
+      "description": "Конфигурация сетевого роутера",
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Идентификатор роутера (например, ROUTER1)"
+        },
+        "Power": {
+          "$ref": "#/definitions/NetPowerDeviceConfig"
+        },
+        "WAN": {
+          "title": "WanConfig",
+          "description": "Конфигурация внешнего сетевого интерфейса (WAN)",
+          "type": "object",
+          "properties": {
+            "Name": {
+              "type": "string",
+              "description": "Имя uplink-порта"
+            },
+            "Mode": {
+              "type": "string",
+              "enum": [
+                "static",
+                "dhcp"
+              ],
+              "description": "Режим работы WAN-порта (static - статический IP, dhcp - динамический IP)"
+            },
+            "IP": {
+              "type": "string",
+              "description": "IP-адрес (для static режима)"
+            },
+            "Mask": {
+              "type": "string",
+              "description": "Сетевая маска (для static режима)"
+            },
+            "GW": {
+              "type": "string",
+              "description": "Шлюз (для static режима)"
+            },
+            "DNS": {
+              "type": "array",
+              "description": "Список IP-адресов DNS-серверов",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "Name",
+            "Mode"
+          ],
+          "additionalProperties": false
+        },
+        "Ports": {
+          "type": "array",
+          "description": "Список портов роутера",
+          "items": {
+            "title": "NetPortConfig",
+            "description": "Параметры порта сетевого устройства",
+            "type": "object",
+            "properties": {
+              "Name": {
+                "type": "string",
+                "description": "Имя порта"
+              },
+              "PoE": {
+                "type": "boolean",
+                "description": "Флаг наличия/активности PoE"
+              }
+            },
+            "required": [
+              "Name",
+              "PoE"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "ID",
+        "Power",
+        "WAN",
+        "Ports"
+      ],
+      "additionalProperties": false
     },
     "Switch": {
-      "$ref": "#/definitions/SwitchConfig"
+      "title": "SwitchConfig",
+      "description": "Конфигурация сетевого коммутатора",
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Идентификатор коммутатора (например, SWITCH1)"
+        },
+        "Model": {
+          "type": "string",
+          "description": "Модель коммутатора"
+        },
+        "PortsTotal": {
+          "type": "number",
+          "description": "Общее количество портов коммутатора"
+        },
+        "Power": {
+          "$ref": "#/definitions/NetPowerDeviceConfig"
+        }
+      },
+      "required": [
+        "ID",
+        "Model",
+        "PortsTotal",
+        "Power"
+      ],
+      "additionalProperties": false
     },
     "Hub": {
       "type": "object",
@@ -240,19 +351,6 @@
   ],
   "additionalProperties": false,
   "definitions": {
-    "WAN_MODE": {
-      "title": "WAN_MODE",
-      "description": "Режим работы WAN-порта (static - статический IP, dhcp - динамический IP)",
-      "type": "string",
-      "enum": [
-        "static",
-        "dhcp"
-      ],
-      "tsEnumNames": [
-        "STATIC",
-        "DHCP"
-      ]
-    },
     "NetPowerDeviceConfig": {
       "title": "NetPowerDeviceConfig",
       "description": "Параметры электропитания сетевого устройства",
@@ -269,124 +367,6 @@
       },
       "required": [
         "PowerBus",
-        "Power"
-      ],
-      "additionalProperties": false
-    },
-    "NetPortConfig": {
-      "title": "NetPortConfig",
-      "description": "Параметры порта сетевого устройства",
-      "type": "object",
-      "properties": {
-        "Name": {
-          "type": "string",
-          "description": "Имя порта"
-        },
-        "PoE": {
-          "type": "boolean",
-          "description": "Флаг наличия/активности PoE"
-        }
-      },
-      "required": [
-        "Name",
-        "PoE"
-      ],
-      "additionalProperties": false
-    },
-    "WanConfig": {
-      "title": "WanConfig",
-      "description": "Конфигурация внешнего сетевого интерфейса (WAN)",
-      "type": "object",
-      "properties": {
-        "Name": {
-          "type": "string",
-          "description": "Имя uplink-порта"
-        },
-        "Mode": {
-          "$ref": "#/definitions/WAN_MODE"
-        },
-        "IP": {
-          "type": "string",
-          "description": "IP-адрес (для static режима)"
-        },
-        "Mask": {
-          "type": "string",
-          "description": "Сетевая маска (для static режима)"
-        },
-        "GW": {
-          "type": "string",
-          "description": "Шлюз (для static режима)"
-        },
-        "DNS": {
-          "type": "array",
-          "description": "Список IP-адресов DNS-серверов",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "Name",
-        "Mode"
-      ],
-      "additionalProperties": false
-    },
-    "RouterConfig": {
-      "title": "RouterConfig",
-      "description": "Конфигурация сетевого роутера",
-      "type": "object",
-      "properties": {
-        "ID": {
-          "type": "string",
-          "description": "Идентификатор роутера (например, ROUTER1)"
-        },
-        "Power": {
-          "$ref": "#/definitions/NetPowerDeviceConfig"
-        },
-        "WAN": {
-          "$ref": "#/definitions/WanConfig"
-        },
-        "Ports": {
-          "type": "array",
-          "description": "Список портов роутера",
-          "items": {
-            "$ref": "#/definitions/NetPortConfig"
-          }
-        }
-      },
-      "required": [
-        "ID",
-        "Power",
-        "WAN",
-        "Ports"
-      ],
-      "additionalProperties": false
-    },
-    "SwitchConfig": {
-      "title": "SwitchConfig",
-      "description": "Конфигурация сетевого коммутатора",
-      "type": "object",
-      "properties": {
-        "ID": {
-          "type": "string",
-          "description": "Идентификатор коммутатора (например, SWITCH1)"
-        },
-        "Model": {
-          "type": "string",
-          "description": "Модель коммутатора"
-        },
-        "PortsTotal": {
-          "type": "number",
-          "description": "Общее количество портов коммутатора"
-        },
-        "Power": {
-          "$ref": "#/definitions/NetPowerDeviceConfig"
-        }
-      },
-      "required": [
-        "ID",
-        "Model",
-        "PortsTotal",
         "Power"
       ],
       "additionalProperties": false

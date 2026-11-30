@@ -156,21 +156,185 @@
       "type": "array",
       "description": "Переменные измерений и наработки резервированных источников питания (ИБП)",
       "items": {
-        "$ref": "#/definitions/UpsMonitoring"
+        "title": "UpsMonitoring",
+        "description": "Переменные измерений и наработки резервированного источника питания (ИБП)",
+        "type": "object",
+        "properties": {
+          "VoltageIn": {
+            "type": "number",
+            "description": "Числовое значение входного напряжения, В"
+          },
+          "VoltageOut": {
+            "type": "number",
+            "description": "Числовое значение выходного напряжения, В"
+          },
+          "CurrentOut": {
+            "type": "number",
+            "description": "Числовое значение выходного тока, А"
+          },
+          "Temp": {
+            "type": "number",
+            "description": "Числовое значение температуры ИП, °C"
+          },
+          "Uptime": {
+            "title": "UpsUptimeMonitoring",
+            "description": "Показатели наработки ИБП",
+            "type": "object",
+            "properties": {
+              "Hours": {
+                "type": "number",
+                "description": "Наработка, часов"
+              },
+              "HoursMax": {
+                "type": "number",
+                "description": "Моторесурс работы ИП в штатном режиме, часов"
+              },
+              "OVCcount": {
+                "type": "number",
+                "description": "Наработка в перегрузке по току, часов"
+              },
+              "OVTcount": {
+                "type": "number",
+                "description": "Наработка в перегреве, часов"
+              },
+              "Battery": {
+                "title": "UpsBatteryUptimeMonitoring",
+                "description": "Показатели наработки аккумулятора ИБП",
+                "type": "object",
+                "properties": {
+                  "Hours": {
+                    "type": "number",
+                    "description": "Общее время эксплуатации аккумулятора, часов"
+                  },
+                  "HoursMax": {
+                    "type": "number",
+                    "description": "Максимальное время эксплуатации аккумулятора до замены, часов"
+                  },
+                  "NumTransfers": {
+                    "type": "number",
+                    "description": "Количество переходов на питание аппарата от аккумулятора"
+                  },
+                  "RuntimeTotal": {
+                    "type": "number",
+                    "description": "Общее время работы аппарата от аккумулятора, часов"
+                  }
+                },
+                "required": [
+                  "Hours",
+                  "HoursMax",
+                  "NumTransfers",
+                  "RuntimeTotal"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Hours",
+              "HoursMax",
+              "OVCcount",
+              "OVTcount",
+              "Battery"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "VoltageIn",
+          "VoltageOut",
+          "CurrentOut",
+          "Temp",
+          "Uptime"
+        ],
+        "additionalProperties": false
       }
     },
     "Bus": {
       "type": "array",
       "description": "Переменные измерений шин электропитания",
       "items": {
-        "$ref": "#/definitions/BusMonitoring"
+        "title": "BusMonitoring",
+        "description": "Параметры измерений шины электропитания",
+        "type": "object",
+        "properties": {
+          "Voltage": {
+            "type": "number",
+            "description": "Числовое значение напряжения на шине, В"
+          },
+          "Current": {
+            "type": "number",
+            "description": "Числовое значение тока на шине, А"
+          }
+        },
+        "required": [
+          "Voltage",
+          "Current"
+        ],
+        "additionalProperties": false
       }
     },
     "PSU": {
       "type": "array",
       "description": "Переменные измерений и наработки источников питания (ИП)",
       "items": {
-        "$ref": "#/definitions/PsuMonitoring"
+        "title": "PsuMonitoring",
+        "description": "Переменные измерений и наработки источника питания (ИП)",
+        "type": "object",
+        "properties": {
+          "VoltageIn": {
+            "type": "number",
+            "description": "Числовое значение входного напряжения, В"
+          },
+          "VoltageOut": {
+            "type": "number",
+            "description": "Числовое значение выходного напряжения, В"
+          },
+          "CurrentOut": {
+            "type": "number",
+            "description": "Числовое значение выходного тока, А"
+          },
+          "Temp": {
+            "type": "number",
+            "description": "Числовое значение температуры ИП, °C"
+          },
+          "Uptime": {
+            "title": "PsuUptimeMonitoring",
+            "description": "Показатели наработки источника питания (ИП)",
+            "type": "object",
+            "properties": {
+              "Hours": {
+                "type": "number",
+                "description": "Наработка ИП, часов"
+              },
+              "HoursMax": {
+                "type": "number",
+                "description": "Моторесурс работы ИП в штатном режиме, часов"
+              },
+              "OVCcount": {
+                "type": "number",
+                "description": "Наработка в режиме перегрузки по току, часов"
+              },
+              "OVTcount": {
+                "type": "number",
+                "description": "Наработка в режиме перегрева, часов"
+              }
+            },
+            "required": [
+              "Hours",
+              "HoursMax",
+              "OVCcount",
+              "OVTcount"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "VoltageIn",
+          "VoltageOut",
+          "CurrentOut",
+          "Temp",
+          "Uptime"
+        ],
+        "additionalProperties": false
       }
     },
     "Sections": {
@@ -196,189 +360,5 @@
     "PSU",
     "Sections"
   ],
-  "additionalProperties": false,
-  "definitions": {
-    "BusMonitoring": {
-      "title": "BusMonitoring",
-      "description": "Параметры измерений шины электропитания",
-      "type": "object",
-      "properties": {
-        "Voltage": {
-          "type": "number",
-          "description": "Числовое значение напряжения на шине, В"
-        },
-        "Current": {
-          "type": "number",
-          "description": "Числовое значение тока на шине, А"
-        }
-      },
-      "required": [
-        "Voltage",
-        "Current"
-      ],
-      "additionalProperties": false
-    },
-    "UpsBatteryUptimeMonitoring": {
-      "title": "UpsBatteryUptimeMonitoring",
-      "description": "Показатели наработки аккумулятора ИБП",
-      "type": "object",
-      "properties": {
-        "Hours": {
-          "type": "number",
-          "description": "Общее время эксплуатации аккумулятора, часов"
-        },
-        "HoursMax": {
-          "type": "number",
-          "description": "Максимальное время эксплуатации аккумулятора до замены, часов"
-        },
-        "NumTransfers": {
-          "type": "number",
-          "description": "Количество переходов на питание аппарата от аккумулятора"
-        },
-        "RuntimeTotal": {
-          "type": "number",
-          "description": "Общее время работы аппарата от аккумулятора, часов"
-        }
-      },
-      "required": [
-        "Hours",
-        "HoursMax",
-        "NumTransfers",
-        "RuntimeTotal"
-      ],
-      "additionalProperties": false
-    },
-    "UpsUptimeMonitoring": {
-      "title": "UpsUptimeMonitoring",
-      "description": "Показатели наработки ИБП",
-      "type": "object",
-      "properties": {
-        "Hours": {
-          "type": "number",
-          "description": "Наработка, часов"
-        },
-        "HoursMax": {
-          "type": "number",
-          "description": "Моторесурс работы ИП в штатном режиме, часов"
-        },
-        "OVCcount": {
-          "type": "number",
-          "description": "Наработка в перегрузке по току, часов"
-        },
-        "OVTcount": {
-          "type": "number",
-          "description": "Наработка в перегреве, часов"
-        },
-        "Battery": {
-          "$ref": "#/definitions/UpsBatteryUptimeMonitoring"
-        }
-      },
-      "required": [
-        "Hours",
-        "HoursMax",
-        "OVCcount",
-        "OVTcount",
-        "Battery"
-      ],
-      "additionalProperties": false
-    },
-    "UpsMonitoring": {
-      "title": "UpsMonitoring",
-      "description": "Переменные измерений и наработки резервированного источника питания (ИБП)",
-      "type": "object",
-      "properties": {
-        "VoltageIn": {
-          "type": "number",
-          "description": "Числовое значение входного напряжения, В"
-        },
-        "VoltageOut": {
-          "type": "number",
-          "description": "Числовое значение выходного напряжения, В"
-        },
-        "CurrentOut": {
-          "type": "number",
-          "description": "Числовое значение выходного тока, А"
-        },
-        "Temp": {
-          "type": "number",
-          "description": "Числовое значение температуры ИП, °C"
-        },
-        "Uptime": {
-          "$ref": "#/definitions/UpsUptimeMonitoring"
-        }
-      },
-      "required": [
-        "VoltageIn",
-        "VoltageOut",
-        "CurrentOut",
-        "Temp",
-        "Uptime"
-      ],
-      "additionalProperties": false
-    },
-    "PsuUptimeMonitoring": {
-      "title": "PsuUptimeMonitoring",
-      "description": "Показатели наработки источника питания (ИП)",
-      "type": "object",
-      "properties": {
-        "Hours": {
-          "type": "number",
-          "description": "Наработка ИП, часов"
-        },
-        "HoursMax": {
-          "type": "number",
-          "description": "Моторесурс работы ИП в штатном режиме, часов"
-        },
-        "OVCcount": {
-          "type": "number",
-          "description": "Наработка в режиме перегрузки по току, часов"
-        },
-        "OVTcount": {
-          "type": "number",
-          "description": "Наработка в режиме перегрева, часов"
-        }
-      },
-      "required": [
-        "Hours",
-        "HoursMax",
-        "OVCcount",
-        "OVTcount"
-      ],
-      "additionalProperties": false
-    },
-    "PsuMonitoring": {
-      "title": "PsuMonitoring",
-      "description": "Переменные измерений и наработки источника питания (ИП)",
-      "type": "object",
-      "properties": {
-        "VoltageIn": {
-          "type": "number",
-          "description": "Числовое значение входного напряжения, В"
-        },
-        "VoltageOut": {
-          "type": "number",
-          "description": "Числовое значение выходного напряжения, В"
-        },
-        "CurrentOut": {
-          "type": "number",
-          "description": "Числовое значение выходного тока, А"
-        },
-        "Temp": {
-          "type": "number",
-          "description": "Числовое значение температуры ИП, °C"
-        },
-        "Uptime": {
-          "$ref": "#/definitions/PsuUptimeMonitoring"
-        }
-      },
-      "required": [
-        "VoltageIn",
-        "VoltageOut",
-        "CurrentOut",
-        "Temp",
-        "Uptime"
-      ],
-      "additionalProperties": false
-    }
-  }
+  "additionalProperties": false
 }

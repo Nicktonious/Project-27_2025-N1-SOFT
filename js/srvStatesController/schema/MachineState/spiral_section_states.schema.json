@@ -10,10 +10,86 @@
       "type": "object",
       "properties": {
         "Lift": {
-          "$ref": "#/definitions/LiftState"
+          "title": "LiftState",
+          "description": "Состояние лифта спиральной секции (Status, Action, Resource)",
+          "type": "object",
+          "properties": {
+            "Status": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "OVERLOAD",
+                "BLOCKED",
+                "SHORT_CIRCUIT",
+                "NO_POWER",
+                "ERR_TAMPER",
+                "ERR_LEVEL",
+                "ERR_MECHANICAL"
+              ],
+              "description": "Флаги состояния лифта (OK - в норме, OVERLOAD - перегрузка, BLOCKED - недоступен, SHORT_CIRCUIT - короткое замыкание, NO_POWER - отсутствует питание, ERR_TAMPER - тампер вышел из строя, ERR_LEVEL - неисправен датчик уровня, ERR_MECHANICAL - механическая поломка)"
+            },
+            "Action": {
+              "type": "string",
+              "enum": [
+                "IDLE",
+                "MOVING_UP",
+                "MOVING_DOWN"
+              ],
+              "description": "Флаги действия лифта (IDLE - неактивен, MOVING_UP - лифт движется вверх, MOVING_DOWN - лифт движется вниз)"
+            },
+            "Resource": {
+              "type": "string",
+              "enum": [
+                "YES",
+                "NO"
+              ],
+              "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
+            }
+          },
+          "required": [
+            "Status",
+            "Action",
+            "Resource"
+          ],
+          "additionalProperties": false
         },
         "DeliveryBox": {
-          "$ref": "#/definitions/DeliveryBoxState"
+          "title": "DeliveryBoxState",
+          "description": "Состояние лючка выдачи спиральной секции (Status, Action, Resource)",
+          "type": "object",
+          "properties": {
+            "Status": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "BLOCKED",
+                "ERR_MECHANICAL"
+              ],
+              "description": "Флаги состояния лючка выдачи (OK - исправен, BLOCKED - люк заблокирован, ERR_MECHANICAL - механическая поломка люка)"
+            },
+            "Action": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "CLOSED"
+              ],
+              "description": "Флаги действия лючка выдачи (OPEN - люк открыт, CLOSED - люк закрыт)"
+            },
+            "Resource": {
+              "type": "string",
+              "enum": [
+                "YES",
+                "NO"
+              ],
+              "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
+            }
+          },
+          "required": [
+            "Status",
+            "Action",
+            "Resource"
+          ],
+          "additionalProperties": false
         },
         "Cells": {
           "type": "array",
@@ -22,146 +98,43 @@
             "type": "object",
             "properties": {
               "Status": {
-                "$ref": "#/definitions/SPIRAL_CELL_STATE"
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "OPENING",
+                  "OVERLOAD_I",
+                  "OVERLOAD_V",
+                  "BLOCKED",
+                  "ERROR",
+                  "SERVICE",
+                  "ERR_TAMPER",
+                  "ERR_TAMPER_BAD_POS",
+                  "ACTUATOR_SHORT_CIRCUIT",
+                  "ACTUATOR_NO_POWER",
+                  "ERR_MECHANICAL",
+                  "OVERLOAD",
+                  "TAMPER_BAD_POS_ERROR",
+                  "NOT_CLOSED"
+                ],
+                "description": "Флаги состояния ячейки спиральной секции (OK - в норме, OPENING - открывается, OVERLOAD_I - повышенный ток, OVERLOAD_V - повышенное напряжение, BLOCKED - заблокирована, ERROR - ошибка, SERVICE - обслуживание, ERR_TAMPER - ошибка тампера, ERR_TAMPER_BAD_POS - некорректная позиция, ACTUATOR_SHORT_CIRCUIT - КЗ актуатора, ACTUATOR_NO_POWER - нет питания, ERR_MECHANICAL - механическая поломка, OVERLOAD - перегрузка, TAMPER_BAD_POS_ERROR - ошибка начального положения тампера, NOT_CLOSED - ячейка открыта слишком долго)"
               }
             }
           }
         },
         "_LegacyDeliveryBox": {
-          "$ref": "#/definitions/DELIVERY_BOX_STATE"
+          "type": "string",
+          "enum": [
+            "OPENED",
+            "CLOSED",
+            "ERR_MECHANICAL"
+          ],
+          "description": "Флаги состояния лючка выдачи (OPENED - люк открыт, CLOSED - люк закрыт, ERR_MECHANICAL - механическая поломка)"
         }
       },
-      "required": ["Lift", "DeliveryBox"]
-    }
-  ],
-  "definitions": {
-    "SPIRAL_CELL_STATE": {
-      "title": "SPIRAL_CELL_STATE",
-      "description": "Флаги состояния ячейки спиральной секции (OK - в норме, OPENING - открывается, OVERLOAD_I - повышенный ток, OVERLOAD_V - повышенное напряжение, BLOCKED - заблокирована, ERROR - ошибка, SERVICE - обслуживание, ERR_TAMPER - ошибка тампера, ERR_TAMPER_BAD_POS - некорректная позиция, ACTUATOR_SHORT_CIRCUIT - КЗ актуатора, ACTUATOR_NO_POWER - нет питания, ERR_MECHANICAL - механическая поломка, OVERLOAD - перегрузка, TAMPER_BAD_POS_ERROR - ошибка начального положения тампера, NOT_CLOSED - ячейка открыта слишком долго)",
-      "type": "string",
-      "enum": [
-        "OK",
-        "OPENING",
-        "OVERLOAD_I",
-        "OVERLOAD_V",
-        "BLOCKED",
-        "ERROR",
-        "SERVICE",
-        "ERR_TAMPER",
-        "ERR_TAMPER_BAD_POS",
-        "ACTUATOR_SHORT_CIRCUIT",
-        "ACTUATOR_NO_POWER",
-        "ERR_MECHANICAL",
-        "OVERLOAD",
-        "TAMPER_BAD_POS_ERROR",
-        "NOT_CLOSED"
-      ],
-      "tsEnumNames": [
-        "OK",
-        "OPENING",
-        "OVERLOAD_I",
-        "OVERLOAD_V",
-        "BLOCKED",
-        "ERROR",
-        "SERVICE",
-        "ERR_TAMPER",
-        "ERR_TAMPER_BAD_POS",
-        "ACTUATOR_SHORT_CIRCUIT",
-        "ACTUATOR_NO_POWER",
-        "ERR_MECHANICAL",
-        "OVERLOAD",
-        "TAMPER_BAD_POS_ERROR",
-        "NOT_CLOSED"
+      "required": [
+        "Lift",
+        "DeliveryBox"
       ]
-    },
-    "LIFT_STATE": {
-      "title": "LIFT_STATE",
-      "description": "Флаги состояния лифта (OK - в норме, OVERLOAD - перегрузка, BLOCKED - недоступен, SHORT_CIRCUIT - короткое замыкание, NO_POWER - отсутствует питание, ERR_TAMPER - тампер вышел из строя, ERR_LEVEL - неисправен датчик уровня, ERR_MECHANICAL - механическая поломка)",
-      "type": "string",
-      "enum": [
-        "OK",
-        "OVERLOAD",
-        "BLOCKED",
-        "SHORT_CIRCUIT",
-        "NO_POWER",
-        "ERR_TAMPER",
-        "ERR_LEVEL",
-        "ERR_MECHANICAL"
-      ],
-      "tsEnumNames": [
-        "OK",
-        "OVERLOAD",
-        "BLOCKED",
-        "SHORT_CIRCUIT",
-        "NO_POWER",
-        "ERR_TAMPER",
-        "ERR_LEVEL",
-        "ERR_MECHANICAL"
-      ]
-    },
-    "LIFT_ACTION": {
-      "title": "LIFT_ACTION",
-      "description": "Флаги действия лифта (IDLE - неактивен, MOVING_UP - лифт движется вверх, MOVING_DOWN - лифт движется вниз)",
-      "type": "string",
-      "enum": ["IDLE", "MOVING_UP", "MOVING_DOWN"],
-      "tsEnumNames": ["IDLE", "MOVING_UP", "MOVING_DOWN"]
-    },
-    "LiftState": {
-      "title": "LiftState",
-      "description": "Состояние лифта спиральной секции (Status, Action, Resource)",
-      "type": "object",
-      "properties": {
-        "Status": {
-          "$ref": "#/definitions/LIFT_STATE"
-        },
-        "Action": {
-          "$ref": "#/definitions/LIFT_ACTION"
-        },
-        "Resource": {
-          "$ref": "./base_section_states.schema.json#/definitions/AVAILABLE_STATE"
-        }
-      },
-      "required": ["Status", "Action", "Resource"],
-      "additionalProperties": false
-    },
-    "DELIVERY_BOX_STATUS": {
-      "title": "DELIVERY_BOX_STATUS",
-      "description": "Флаги состояния лючка выдачи (OK - исправен, BLOCKED - люк заблокирован, ERR_MECHANICAL - механическая поломка люка)",
-      "type": "string",
-      "enum": ["OK", "BLOCKED", "ERR_MECHANICAL"],
-      "tsEnumNames": ["OK", "BLOCKED", "ERR_MECHANICAL"]
-    },
-    "DELIVERY_BOX_ACTION": {
-      "title": "DELIVERY_BOX_ACTION",
-      "description": "Флаги действия лючка выдачи (OPEN - люк открыт, CLOSED - люк закрыт)",
-      "type": "string",
-      "enum": ["OPEN", "CLOSED"],
-      "tsEnumNames": ["OPEN", "CLOSED"]
-    },
-    "DELIVERY_BOX_STATE": {
-      "title": "DELIVERY_BOX_STATE",
-      "description": "Флаги состояния лючка выдачи (OPENED - люк открыт, CLOSED - люк закрыт, ERR_MECHANICAL - механическая поломка)",
-      "type": "string",
-      "enum": ["OPENED", "CLOSED", "ERR_MECHANICAL"],
-      "tsEnumNames": ["OPENED", "CLOSED", "ERR_MECHANICAL"]
-    },
-    "DeliveryBoxState": {
-      "title": "DeliveryBoxState",
-      "description": "Состояние лючка выдачи спиральной секции (Status, Action, Resource)",
-      "type": "object",
-      "properties": {
-        "Status": {
-          "$ref": "#/definitions/DELIVERY_BOX_STATUS"
-        },
-        "Action": {
-          "$ref": "#/definitions/DELIVERY_BOX_ACTION"
-        },
-        "Resource": {
-          "$ref": "./base_section_states.schema.json#/definitions/AVAILABLE_STATE"
-        }
-      },
-      "required": ["Status", "Action", "Resource"],
-      "additionalProperties": false
     }
-  }
+  ]
 }

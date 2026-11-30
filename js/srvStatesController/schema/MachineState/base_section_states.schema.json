@@ -9,43 +9,175 @@
       "description": "Наименование секции (например, 'spiral', 'postomat')"
     },
     "IsAvailable": {
-      "$ref": "#/definitions/AVAILABLE_STATE"
+      "type": "string",
+      "enum": [
+        "YES",
+        "NO"
+      ],
+      "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
     },
     "Door": {
-      "$ref": "#/definitions/DOOR_STATE"
+      "type": "string",
+      "enum": [
+        "CLOSED",
+        "OPEN"
+      ],
+      "description": "Состояние сервисной двери секции (CLOSED - закрыта, OPEN - открыта)"
     },
     "Action": {
-      "$ref": "#/definitions/SECTION_ACTION"
+      "type": "string",
+      "enum": [
+        "IDLE",
+        "DISPENSE",
+        "LOADING"
+      ],
+      "description": "Действие секции (IDLE - секция простаивает, DISPENSE - секция занимается выдачей ТМЦ, LOADING - в секцию загружают ТМЦ)"
     },
     "Status": {
-      "$ref": "#/definitions/SECTION_STATUS"
+      "type": "string",
+      "enum": [
+        "OK",
+        "ERROR",
+        "BLOCKED",
+        "IDLE",
+        "DISPENSE",
+        "DELIVERY",
+        "LOADING"
+      ],
+      "description": "Статус секции (OK - штатно, ERROR - секция работает с ошибками, BLOCKED - секция недоступна, а также IDLE/DISPENSE/DELIVERY/LOADING для обратной совместимости)"
     },
     "Rows": {
       "type": "array",
       "description": "Массив состояний строк (полок) секции",
       "items": {
-        "$ref": "#/definitions/LINE_STATE"
+        "type": "string",
+        "enum": [
+          "OK",
+          "BLOCKED"
+        ],
+        "description": "Состояние строки или столбца секции (OK - в норме, BLOCKED - заблокирован)"
       }
     },
     "Cols": {
       "type": "array",
       "description": "Массив состояний столбцов секции",
       "items": {
-        "$ref": "#/definitions/LINE_STATE"
+        "type": "string",
+        "enum": [
+          "OK",
+          "BLOCKED"
+        ],
+        "description": "Состояние строки или столбца секции (OK - в норме, BLOCKED - заблокирован)"
       }
     },
     "Cells": {
       "type": "array",
       "description": "Массив состояний ячеек секции",
       "items": {
-        "$ref": "#/definitions/TYPE_CELL"
+        "title": "TYPE_CELL",
+        "description": "Объект состояния ячейки секции (Status, Action, Resource)",
+        "type": "object",
+        "properties": {
+          "Status": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "OVERLOAD_I",
+              "OVERLOAD_V",
+              "BLOCKED",
+              "ERROR",
+              "SERVICE",
+              "ERR_TAMPER",
+              "ERR_TAMPER_BAD_POS",
+              "ACTUATOR_SHORT_CIRCUIT",
+              "ACTUATOR_NO_POWER",
+              "ERR_MECHANICAL"
+            ],
+            "description": "Флаги состояния ячейки (OK - штатно, OVERLOAD_I - повышенный ток, OVERLOAD_V - повышенное напряжение, BLOCKED - заблокирована, ERROR - ошибка, SERVICE - обслуживание, ERR_TAMPER - ошибка тампера, ERR_TAMPER_BAD_POS - некорректная позиция, ACTUATOR_SHORT_CIRCUIT - КЗ актуатора, ACTUATOR_NO_POWER - нет питания, ERR_MECHANICAL - механическая поломка)"
+          },
+          "Action": {
+            "type": "string",
+            "enum": [
+              "IDLE",
+              "ACTION",
+              "OPEN",
+              "NOT_CLOSED"
+            ],
+            "description": "Флаги состояния действия ячейки (IDLE - закрыта/в ждущем режиме, ACTION - отрабатывает команду выдачи, OPEN - открыта, NOT_CLOSED - открыта слишком долго)"
+          },
+          "Resource": {
+            "type": "string",
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
+          }
+        },
+        "required": [
+          "Status",
+          "Action",
+          "Resource"
+        ],
+        "additionalProperties": false
       }
     },
     "IO": {
       "type": "object",
       "description": "Словарь состояний модулей ввода-вывода (IO)",
       "additionalProperties": {
-        "$ref": "#/definitions/TYPE_IO"
+        "title": "TYPE_IO",
+        "description": "Объект состояния модуля ввода-вывода (IO)",
+        "type": "object",
+        "properties": {
+          "Status": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_NO_LINK"
+            ],
+            "description": "Состояние модуля ввода-вывода (OK - в норме, ERR_NO_LINK - потеряно соединение с IO модулем)"
+          },
+          "DO": {
+            "type": "array",
+            "description": "Массив состояний цифровых выходов DO",
+            "items": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERROR"
+              ],
+              "description": "Состояние порта модуля ввода-вывода (OK - в норме, ERROR - порт повреждён)"
+            }
+          },
+          "DI": {
+            "type": "array",
+            "description": "Массив состояний цифровых входов DI",
+            "items": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERROR"
+              ],
+              "description": "Состояние порта модуля ввода-вывода (OK - в норме, ERROR - порт повреждён)"
+            }
+          },
+          "Resource": {
+            "type": "string",
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
+          }
+        },
+        "required": [
+          "Status",
+          "DO",
+          "DI",
+          "Resource"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -56,148 +188,5 @@
     "Cols",
     "Cells",
     "IO"
-  ],
-  "definitions": {
-    "AVAILABLE_STATE": {
-      "title": "AVAILABLE_STATE",
-      "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)",
-      "type": "string",
-      "enum": ["YES", "NO"],
-      "tsEnumNames": ["YES", "NO"]
-    },
-    "DOOR_STATE": {
-      "title": "DOOR_STATE",
-      "description": "Состояние сервисной двери секции (CLOSED - закрыта, OPEN - открыта)",
-      "type": "string",
-      "enum": ["CLOSED", "OPEN"],
-      "tsEnumNames": ["CLOSED", "OPEN"]
-    },
-    "SECTION_ACTION": {
-      "title": "SECTION_ACTION",
-      "description": "Действие секции (IDLE - секция простаивает, DISPENSE - секция занимается выдачей ТМЦ, LOADING - в секцию загружают ТМЦ)",
-      "type": "string",
-      "enum": ["IDLE", "DISPENSE", "LOADING"],
-      "tsEnumNames": ["IDLE", "DISPENSE", "LOADING"]
-    },
-    "SECTION_STATUS": {
-      "title": "SECTION_STATUS",
-      "description": "Статус секции (OK - штатно, ERROR - секция работает с ошибками, BLOCKED - секция недоступна, а также IDLE/DISPENSE/DELIVERY/LOADING для обратной совместимости)",
-      "type": "string",
-      "enum": ["OK", "ERROR", "BLOCKED", "IDLE", "DISPENSE", "DELIVERY", "LOADING"],
-      "tsEnumNames": ["OK", "ERROR", "BLOCKED", "IDLE", "DISPENSE", "DELIVERY", "LOADING"]
-    },
-    "COMMAND_STATE": {
-      "title": "COMMAND_STATE",
-      "description": "Состояние выполнения команд (IDLE - ожидание команды, COMMAND - выполнение команды, BLOCKED - заблокировано)",
-      "type": "string",
-      "enum": ["IDLE", "COMMAND", "BLOCKED"],
-      "tsEnumNames": ["IDLE", "COMMAND", "BLOCKED"]
-    },
-    "LINE_STATE": {
-      "title": "LINE_STATE",
-      "description": "Состояние строки или столбца секции (OK - в норме, BLOCKED - заблокирован)",
-      "type": "string",
-      "enum": ["OK", "BLOCKED"],
-      "tsEnumNames": ["OK", "BLOCKED"]
-    },
-    "CELL_STATE": {
-      "title": "CELL_STATE",
-      "description": "Флаги состояния ячейки (OK - штатно, OVERLOAD_I - повышенный ток, OVERLOAD_V - повышенное напряжение, BLOCKED - заблокирована, ERROR - ошибка, SERVICE - обслуживание, ERR_TAMPER - ошибка тампера, ERR_TAMPER_BAD_POS - некорректная позиция, ACTUATOR_SHORT_CIRCUIT - КЗ актуатора, ACTUATOR_NO_POWER - нет питания, ERR_MECHANICAL - механическая поломка)",
-      "type": "string",
-      "enum": [
-        "OK",
-        "OVERLOAD_I",
-        "OVERLOAD_V",
-        "BLOCKED",
-        "ERROR",
-        "SERVICE",
-        "ERR_TAMPER",
-        "ERR_TAMPER_BAD_POS",
-        "ACTUATOR_SHORT_CIRCUIT",
-        "ACTUATOR_NO_POWER",
-        "ERR_MECHANICAL"
-      ],
-      "tsEnumNames": [
-        "OK",
-        "OVERLOAD_I",
-        "OVERLOAD_V",
-        "BLOCKED",
-        "ERROR",
-        "SERVICE",
-        "ERR_TAMPER",
-        "ERR_TAMPER_BAD_POS",
-        "ACTUATOR_SHORT_CIRCUIT",
-        "ACTUATOR_NO_POWER",
-        "ERR_MECHANICAL"
-      ]
-    },
-    "CELL_ACTION": {
-      "title": "CELL_ACTION",
-      "description": "Флаги состояния действия ячейки (IDLE - закрыта/в ждущем режиме, ACTION - отрабатывает команду выдачи, OPEN - открыта, NOT_CLOSED - открыта слишком долго)",
-      "type": "string",
-      "enum": ["IDLE", "ACTION", "OPEN", "NOT_CLOSED"],
-      "tsEnumNames": ["IDLE", "ACTION", "OPEN", "NOT_CLOSED"]
-    },
-    "TYPE_CELL": {
-      "title": "TYPE_CELL",
-      "description": "Объект состояния ячейки секции (Status, Action, Resource)",
-      "type": "object",
-      "properties": {
-        "Status": {
-          "$ref": "#/definitions/CELL_STATE"
-        },
-        "Action": {
-          "$ref": "#/definitions/CELL_ACTION"
-        },
-        "Resource": {
-          "$ref": "#/definitions/AVAILABLE_STATE"
-        }
-      },
-      "required": ["Status", "Action", "Resource"],
-      "additionalProperties": false
-    },
-    "IO_STATE": {
-      "title": "IO_STATE",
-      "description": "Состояние модуля ввода-вывода (OK - в норме, ERR_NO_LINK - потеряно соединение с IO модулем)",
-      "type": "string",
-      "enum": ["OK", "ERR_NO_LINK"],
-      "tsEnumNames": ["OK", "ERR_NO_LINK"]
-    },
-    "IO_PORT_STATE": {
-      "title": "IO_PORT_STATE",
-      "description": "Состояние порта модуля ввода-вывода (OK - в норме, ERROR - порт повреждён)",
-      "type": "string",
-      "enum": ["OK", "ERROR"],
-      "tsEnumNames": ["OK", "ERROR"]
-    },
-    "TYPE_IO": {
-      "title": "TYPE_IO",
-      "description": "Объект состояния модуля ввода-вывода (IO)",
-      "type": "object",
-      "properties": {
-        "Status": {
-          "$ref": "#/definitions/IO_STATE"
-        },
-        "DO": {
-          "type": "array",
-          "description": "Массив состояний цифровых выходов DO",
-          "items": {
-            "$ref": "#/definitions/IO_PORT_STATE"
-          }
-        },
-        "DI": {
-          "type": "array",
-          "description": "Массив состояний цифровых входов DI",
-          "items": {
-            "$ref": "#/definitions/IO_PORT_STATE"
-          }
-        },
-        "Resource": {
-          "$ref": "#/definitions/AVAILABLE_STATE"
-        }
-      },
-      "required": ["Status", "DO", "DI", "Resource"],
-      "additionalProperties": false
-    }
-  }
+  ]
 }

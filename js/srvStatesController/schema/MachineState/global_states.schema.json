@@ -5,122 +5,6 @@
   "type": "object",
   "properties": {
     "Global": {
-      "$ref": "#/definitions/GlobalMachineState"
-    },
-    "Hub": {
-      "$ref": "#/definitions/HubState"
-    },
-    "Bus": {
-      "type": "array",
-      "description": "Список флагов состояния шин электропитания",
-      "items": {
-        "$ref": "#/definitions/BusState"
-      }
-    },
-    "UPS": {
-      "type": "array",
-      "description": "Список флагов состояния источников бесперебойного питания (ИБП)",
-      "items": {
-        "$ref": "#/definitions/UpsState"
-      }
-    },
-    "PSU": {
-      "type": "array",
-      "description": "Список флагов состояния источников питания (ИП)",
-      "items": {
-        "$ref": "#/definitions/PsuState"
-      }
-    },
-    "Sections": {
-      "type": "array",
-      "description": "Список состояний секций вендингового аппарата",
-      "items": {
-        "anyOf": [
-          { "$ref": "./spiral_section_states.schema.json" },
-          { "$ref": "./base_section_states.schema.json" }
-        ]
-      }
-    },
-    "Net": {
-      "$ref": "#/definitions/NetState"
-    }
-  },
-  "required": [
-    "Global",
-    "Hub",
-    "Bus",
-    "UPS",
-    "PSU",
-    "Sections",
-    "Net"
-  ],
-  "additionalProperties": false,
-  "definitions": {
-    "GLOBAL_ACTION": {
-      "title": "GLOBAL_ACTION",
-      "description": "Флаги действия аппарата в целом (IDLE - ожидание команды ВУ, COMMAND - выполнение команды выдачи, BLOCKED - выполнение команд ВУ заблокировано)",
-      "type": "string",
-      "enum": ["IDLE", "COMMAND", "BLOCKED"],
-      "tsEnumNames": ["IDLE", "COMMAND", "BLOCKED"]
-    },
-    "MACHINE_STATUS": {
-      "title": "MACHINE_STATUS",
-      "description": "Глобальный статус работоспособности аппарата (OK - штатный режим, WARNING - режим частичной работоспособности, ERROR - нештатный режим)",
-      "type": "string",
-      "enum": ["OK", "WARNING", "ERROR"],
-      "tsEnumNames": ["OK", "WARNING", "ERROR"]
-    },
-    "GLOBAL_MACHINE_STATE": {
-      "title": "GLOBAL_MACHINE_STATE",
-      "description": "Глобальные режимы работы аппарата (RUNNING - штатный режим, SERVICE - техническое обслуживание, DEPLOY - обновление прошивки, RESTART - режим перезапуска, STOP - режим останова)",
-      "type": "string",
-      "enum": ["RUNNING", "SERVICE", "DEPLOY", "RESTART", "STOP"],
-      "tsEnumNames": ["RUNNING", "SERVICE", "DEPLOY", "RESTART", "STOP"]
-    },
-    "RESOURCE_STATE": {
-      "title": "RESOURCE_STATE",
-      "description": "Общее состояние моторесурса аппарата (OK - в допуске, WARNING - требуется обслуживание, ERROR - моторесурс исчерпан)",
-      "type": "string",
-      "enum": ["OK", "WARNING", "ERROR"],
-      "tsEnumNames": ["OK", "WARNING", "ERROR"]
-    },
-    "MEAS_STATE": {
-      "title": "MEAS_STATE",
-      "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)",
-      "type": "string",
-      "enum": ["OK", "ERR_HIGH", "ERR_LOW"],
-      "tsEnumNames": ["OK", "ERR_HIGH", "ERR_LOW"]
-    },
-    "BUS_CURRENT_STATE": {
-      "title": "BUS_CURRENT_STATE",
-      "description": "Статус тока шины или источника питания (OK - в норме, ERR_HIGH - повышенный ток)",
-      "type": "string",
-      "enum": ["OK", "ERR_HIGH"],
-      "tsEnumNames": ["OK", "ERR_HIGH"]
-    },
-    "AVAILABLE_STATE": {
-      "title": "AVAILABLE_STATE",
-      "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)",
-      "type": "string",
-      "enum": ["YES", "NO"],
-      "tsEnumNames": ["YES", "NO"]
-    },
-    "EnvState": {
-      "title": "EnvState",
-      "description": "Флаги состояния датчиков окружающей среды",
-      "type": "object",
-      "properties": {
-        "Temp": {
-          "$ref": "#/definitions/MEAS_STATE"
-        },
-        "Hum": {
-          "$ref": "#/definitions/MEAS_STATE"
-        }
-      },
-      "required": ["Temp", "Hum"],
-      "additionalProperties": false
-    },
-    "GlobalMachineState": {
       "title": "GlobalMachineState",
       "description": "Глобальные флаги состояния аппарата в целом",
       "type": "object",
@@ -134,22 +18,81 @@
           "description": "Дата и время введения аппарата в эксплуатацию"
         },
         "Action": {
-          "$ref": "#/definitions/GLOBAL_ACTION"
+          "type": "string",
+          "enum": [
+            "IDLE",
+            "COMMAND",
+            "BLOCKED"
+          ],
+          "description": "Флаги действия аппарата в целом (IDLE - ожидание команды ВУ, COMMAND - выполнение команды выдачи, BLOCKED - выполнение команд ВУ заблокировано)"
         },
         "Status": {
-          "$ref": "#/definitions/MACHINE_STATUS"
+          "type": "string",
+          "enum": [
+            "OK",
+            "WARNING",
+            "ERROR"
+          ],
+          "description": "Глобальный статус работоспособности аппарата (OK - штатный режим, WARNING - режим частичной работоспособности, ERROR - нештатный режим)"
         },
         "Mode": {
-          "$ref": "#/definitions/GLOBAL_MACHINE_STATE"
+          "type": "string",
+          "enum": [
+            "RUNNING",
+            "SERVICE",
+            "DEPLOY",
+            "RESTART",
+            "STOP"
+          ],
+          "description": "Глобальные режимы работы аппарата (RUNNING - штатный режим, SERVICE - техническое обслуживание, DEPLOY - обновление прошивки, RESTART - режим перезапуска, STOP - режим останова)"
         },
         "MainsVoltage": {
-          "$ref": "#/definitions/MEAS_STATE"
+          "type": "string",
+          "enum": [
+            "OK",
+            "ERR_HIGH",
+            "ERR_LOW"
+          ],
+          "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
         },
         "Env": {
-          "$ref": "#/definitions/EnvState"
+          "title": "EnvState",
+          "description": "Флаги состояния датчиков окружающей среды",
+          "type": "object",
+          "properties": {
+            "Temp": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_HIGH",
+                "ERR_LOW"
+              ],
+              "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+            },
+            "Hum": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_HIGH",
+                "ERR_LOW"
+              ],
+              "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+            }
+          },
+          "required": [
+            "Temp",
+            "Hum"
+          ],
+          "additionalProperties": false
         },
         "Resource": {
-          "$ref": "#/definitions/RESOURCE_STATE"
+          "type": "string",
+          "enum": [
+            "OK",
+            "WARNING",
+            "ERROR"
+          ],
+          "description": "Общее состояние моторесурса аппарата (OK - в допуске, WARNING - требуется обслуживание, ERROR - моторесурс исчерпан)"
         }
       },
       "required": [
@@ -164,7 +107,7 @@
       ],
       "additionalProperties": false
     },
-    "HubState": {
+    "Hub": {
       "title": "HubState",
       "description": "Флаги состояния микрокомпьютеров (хабов)",
       "type": "object",
@@ -173,253 +116,275 @@
           "type": "object",
           "description": "Хаб нижнего уровня (НУ)",
           "properties": {
-            "Temp": { "$ref": "#/definitions/MEAS_STATE" }
+            "Temp": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_HIGH",
+                "ERR_LOW"
+              ],
+              "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+            }
           },
-          "required": ["Temp"],
+          "required": [
+            "Temp"
+          ],
           "additionalProperties": false
         },
         "Mid": {
           "type": "object",
           "description": "Хаб среднего уровня (СУ)",
           "properties": {
-            "Temp": { "$ref": "#/definitions/MEAS_STATE" }
+            "Temp": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_HIGH",
+                "ERR_LOW"
+              ],
+              "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+            }
           },
-          "required": ["Temp"],
+          "required": [
+            "Temp"
+          ],
           "additionalProperties": false
         },
         "High": {
           "type": "object",
           "description": "Хаб верхнего уровня (ВУ)",
           "properties": {
-            "Temp": { "$ref": "#/definitions/MEAS_STATE" }
+            "Temp": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_HIGH",
+                "ERR_LOW"
+              ],
+              "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+            }
           },
-          "required": ["Temp"],
+          "required": [
+            "Temp"
+          ],
           "additionalProperties": false
         }
       },
-      "required": ["Low", "Mid", "High"],
-      "additionalProperties": false
-    },
-    "BusState": {
-      "title": "BusState",
-      "description": "Флаги состояния шины электропитания",
-      "type": "object",
-      "properties": {
-        "Voltage": {
-          "$ref": "#/definitions/MEAS_STATE"
-        },
-        "Current": {
-          "$ref": "#/definitions/BUS_CURRENT_STATE"
-        }
-      },
-      "required": ["Voltage", "Current"],
-      "additionalProperties": false
-    },
-    "UpsState": {
-      "title": "UpsState",
-      "description": "Флаги состояния источника бесперебойного питания (ИБП)",
-      "type": "object",
-      "properties": {
-        "VoltageIn": {
-          "$ref": "#/definitions/MEAS_STATE"
-        },
-        "VoltageOut": {
-          "$ref": "#/definitions/MEAS_STATE"
-        },
-        "CurrentOut": {
-          "$ref": "#/definitions/BUS_CURRENT_STATE"
-        },
-        "Temp": {
-          "$ref": "#/definitions/MEAS_STATE"
-        },
-        "ShortCircuit": {
-          "$ref": "#/definitions/AVAILABLE_STATE"
-        },
-        "Enabled": {
-          "$ref": "#/definitions/AVAILABLE_STATE"
-        },
-        "Resource": {
-          "$ref": "#/definitions/AVAILABLE_STATE"
-        }
-      },
       "required": [
-        "VoltageIn",
-        "VoltageOut",
-        "CurrentOut",
-        "Temp",
-        "ShortCircuit",
-        "Enabled",
-        "Resource"
+        "Low",
+        "Mid",
+        "High"
       ],
       "additionalProperties": false
     },
-    "PsuState": {
-      "title": "PsuState",
-      "description": "Флаги состояния источника питания (ИП)",
-      "type": "object",
-      "properties": {
-        "VoltageIn": {
-          "$ref": "#/definitions/MEAS_STATE"
+    "Bus": {
+      "type": "array",
+      "description": "Список флагов состояния шин электропитания",
+      "items": {
+        "title": "BusState",
+        "description": "Флаги состояния шины электропитания",
+        "type": "object",
+        "properties": {
+          "Voltage": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_HIGH",
+              "ERR_LOW"
+            ],
+            "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+          },
+          "Current": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_HIGH"
+            ],
+            "description": "Статус тока шины или источника питания (OK - в норме, ERR_HIGH - повышенный ток)"
+          }
         },
-        "VoltageOut": {
-          "$ref": "#/definitions/MEAS_STATE"
+        "required": [
+          "Voltage",
+          "Current"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "UPS": {
+      "type": "array",
+      "description": "Список флагов состояния источников бесперебойного питания (ИБП)",
+      "items": {
+        "title": "UpsState",
+        "description": "Флаги состояния источника бесперебойного питания (ИБП)",
+        "type": "object",
+        "properties": {
+          "VoltageIn": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_HIGH",
+              "ERR_LOW"
+            ],
+            "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+          },
+          "VoltageOut": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_HIGH",
+              "ERR_LOW"
+            ],
+            "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+          },
+          "CurrentOut": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_HIGH"
+            ],
+            "description": "Статус тока шины или источника питания (OK - в норме, ERR_HIGH - повышенный ток)"
+          },
+          "Temp": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_HIGH",
+              "ERR_LOW"
+            ],
+            "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+          },
+          "ShortCircuit": {
+            "type": "string",
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
+          },
+          "Enabled": {
+            "type": "string",
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
+          },
+          "Resource": {
+            "type": "string",
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
+          }
         },
-        "CurrentOut": {
-          "$ref": "#/definitions/BUS_CURRENT_STATE"
+        "required": [
+          "VoltageIn",
+          "VoltageOut",
+          "CurrentOut",
+          "Temp",
+          "ShortCircuit",
+          "Enabled",
+          "Resource"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "PSU": {
+      "type": "array",
+      "description": "Список флагов состояния источников питания (ИП)",
+      "items": {
+        "title": "PsuState",
+        "description": "Флаги состояния источника питания (ИП)",
+        "type": "object",
+        "properties": {
+          "VoltageIn": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_HIGH",
+              "ERR_LOW"
+            ],
+            "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+          },
+          "VoltageOut": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_HIGH",
+              "ERR_LOW"
+            ],
+            "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+          },
+          "CurrentOut": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_HIGH"
+            ],
+            "description": "Статус тока шины или источника питания (OK - в норме, ERR_HIGH - повышенный ток)"
+          },
+          "Temp": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "ERR_HIGH",
+              "ERR_LOW"
+            ],
+            "description": "Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)"
+          },
+          "ShortCircuit": {
+            "type": "string",
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
+          },
+          "Enabled": {
+            "type": "string",
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
+          },
+          "Resource": {
+            "type": "string",
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "description": "Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)"
+          }
         },
-        "Temp": {
-          "$ref": "#/definitions/MEAS_STATE"
-        },
-        "ShortCircuit": {
-          "$ref": "#/definitions/AVAILABLE_STATE"
-        },
-        "Enabled": {
-          "$ref": "#/definitions/AVAILABLE_STATE"
-        },
-        "Resource": {
-          "$ref": "#/definitions/AVAILABLE_STATE"
-        }
-      },
-      "required": [
-        "VoltageIn",
-        "VoltageOut",
-        "CurrentOut",
-        "Temp",
-        "ShortCircuit",
-        "Enabled",
-        "Resource"
-      ],
-      "additionalProperties": false
+        "required": [
+          "VoltageIn",
+          "VoltageOut",
+          "CurrentOut",
+          "Temp",
+          "ShortCircuit",
+          "Enabled",
+          "Resource"
+        ],
+        "additionalProperties": false
+      }
     },
-    "NET_SUMMARY_STATE": {
-      "title": "NET_SUMMARY_STATE",
-      "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["READY", "OK", "DEGRADED", "FAIL", "OFFLINE", "UNKNOWN"],
-      "tsEnumNames": ["READY", "OK", "DEGRADED", "FAIL", "OFFLINE", "UNKNOWN"]
+    "Sections": {
+      "type": "array",
+      "description": "Список состояний секций вендингового аппарата",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "./spiral_section_states.schema.json"
+          },
+          {
+            "$ref": "./base_section_states.schema.json"
+          }
+        ]
+      }
     },
-    "NET_DEVICE_STATE": {
-      "title": "NET_DEVICE_STATE",
-      "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["ONLINE", "OFFLINE", "ERR_API", "ERR_CONFIG", "ERR_MANAGEMENT", "ERR_NO_LINK", "ERR_NO_IP", "ERR_SERVICE_ACCESS", "ERR_NO_POE", "ERR_AUTH", "UNKNOWN"],
-      "tsEnumNames": ["ONLINE", "OFFLINE", "ERR_API", "ERR_CONFIG", "ERR_MANAGEMENT", "ERR_NO_LINK", "ERR_NO_IP", "ERR_SERVICE_ACCESS", "ERR_NO_POE", "ERR_AUTH", "UNKNOWN"]
-    },
-    "NET_LINK_STATE": {
-      "title": "NET_LINK_STATE",
-      "description": "Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["UP", "DOWN", "ERR_SPEED", "ERR_ERRORS", "UNKNOWN"],
-      "tsEnumNames": ["UP", "DOWN", "ERR_SPEED", "ERR_ERRORS", "UNKNOWN"]
-    },
-    "NET_POE_STATE": {
-      "title": "NET_POE_STATE",
-      "description": "Статус PoE питания (OK - в норме, OFF - отключен, WARN_BUDGET - порог бюджета, ERR_BUDGET - превышение бюджета, ERR_MANAGEMENT - ошибка управления, ERR_POWER_LOW - пониженное потребление, ERR_POWER_HIGH - повышенное потребление, ERR_PORT - ошибка порта, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["OK", "OFF", "WARN_BUDGET", "ERR_BUDGET", "ERR_MANAGEMENT", "ERR_POWER_LOW", "ERR_POWER_HIGH", "ERR_PORT", "UNKNOWN"],
-      "tsEnumNames": ["OK", "OFF", "WARN_BUDGET", "ERR_BUDGET", "ERR_MANAGEMENT", "ERR_POWER_LOW", "ERR_POWER_HIGH", "ERR_PORT", "UNKNOWN"]
-    },
-    "NET_CAMERA_SERVICE_STATE": {
-      "title": "NET_CAMERA_SERVICE_STATE",
-      "description": "Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["OK", "ERR_CONNECT", "ERR_AUTH", "ERR_TIMEOUT", "ERR_NO_STREAM", "UNKNOWN"],
-      "tsEnumNames": ["OK", "ERR_CONNECT", "ERR_AUTH", "ERR_TIMEOUT", "ERR_NO_STREAM", "UNKNOWN"]
-    },
-    "NET_NTP_STATE": {
-      "title": "NET_NTP_STATE",
-      "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["OK", "SYNC", "UNSYNC", "ERR_NO_RESPONSE", "ERR_BAD_TIME", "ERR_STRATUM", "ERR_OFFSET", "ERR_NO_SERVER", "WARN_OFFSET", "UNKNOWN"],
-      "tsEnumNames": ["OK", "SYNC", "UNSYNC", "ERR_NO_RESPONSE", "ERR_BAD_TIME", "ERR_STRATUM", "ERR_OFFSET", "ERR_NO_SERVER", "WARN_OFFSET", "UNKNOWN"]
-    },
-    "NET_DNS_STATE": {
-      "title": "NET_DNS_STATE",
-      "description": "Статус службы разрешение имён DNS (OK - в норме, ERR_NO_RESPONSE - нет ответа, ERR_BAD_RESPONSE - некорректный ответ, ERR_MISSING_RECORD - нет записи, ERR_WRONG_RECORD - ошибочная запись, ERR_BAD_RESOLVER - ошибка резолвера, ERR_LOCAL_RESOLVE - ошибка локального разрешения, ERR_EXTERNAL_RESOLVE - ошибка внешнего разрешения, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["OK", "ERR_NO_RESPONSE", "ERR_BAD_RESPONSE", "ERR_MISSING_RECORD", "ERR_WRONG_RECORD", "ERR_BAD_RESOLVER", "ERR_LOCAL_RESOLVE", "ERR_EXTERNAL_RESOLVE", "UNKNOWN"],
-      "tsEnumNames": ["OK", "ERR_NO_RESPONSE", "ERR_BAD_RESPONSE", "ERR_MISSING_RECORD", "ERR_WRONG_RECORD", "ERR_BAD_RESOLVER", "ERR_LOCAL_RESOLVE", "ERR_EXTERNAL_RESOLVE", "UNKNOWN"]
-    },
-    "NET_MQTT_STATE": {
-      "title": "NET_MQTT_STATE",
-      "description": "Статус брокера MQTT (OK - доступен и работает, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_PUBSUB - ошибка Pub/Sub, ERR_LATENCY - высокая задержка, ERR_HUB_LOW/MID/HI - ошибки хабов, ERR_RECONNECTS - частые переподключения, WARN_STALE - устаревшие данные, ERR_INVALID - невалидные данные, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["OK", "ERR_TCP", "ERR_AUTH", "ERR_PUBSUB", "ERR_LATENCY", "ERR_HUB_LOW", "ERR_HUB_MID", "ERR_HUB_HI", "ERR_RECONNECTS", "WARN_STALE", "ERR_INVALID", "UNKNOWN"],
-      "tsEnumNames": ["OK", "ERR_TCP", "ERR_AUTH", "ERR_PUBSUB", "ERR_LATENCY", "ERR_HUB_LOW", "ERR_HUB_MID", "ERR_HUB_HI", "ERR_RECONNECTS", "WARN_STALE", "ERR_INVALID", "UNKNOWN"]
-    },
-    "NET_DB_SERVICE_STATE": {
-      "title": "NET_DB_SERVICE_STATE",
-      "description": "Статус базы данных Redis/MongoDB (OK - доступна и выполняет команды, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_COMMAND - ошибка выполнения команд, WARN_LATENCY - высокая задержка, WARN_MEMORY - лимит памяти, ERR_REPLICA - ошибка реплики, WARN_STORAGE - лимит диска, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["OK", "ERR_TCP", "ERR_AUTH", "ERR_COMMAND", "WARN_LATENCY", "WARN_MEMORY", "ERR_REPLICA", "WARN_STORAGE", "UNKNOWN"],
-      "tsEnumNames": ["OK", "ERR_TCP", "ERR_AUTH", "ERR_COMMAND", "WARN_LATENCY", "WARN_MEMORY", "ERR_REPLICA", "WARN_STORAGE", "UNKNOWN"]
-    },
-    "NET_NODERED_STATE": {
-      "title": "NET_NODERED_STATE",
-      "description": "Статус Node-RED (OK - доступен и потоки работают, ERR_HTTP - API недоступен, ERR_FLOWS - ошибка потоков, ERR_MQTT - нет подключения к MQTT, ERR_DEPLOY - ошибка деплоя, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["OK", "ERR_HTTP", "ERR_FLOWS", "ERR_MQTT", "ERR_DEPLOY", "UNKNOWN"],
-      "tsEnumNames": ["OK", "ERR_HTTP", "ERR_FLOWS", "ERR_MQTT", "ERR_DEPLOY", "UNKNOWN"]
-    },
-    "NET_GRAYLOG_STATE": {
-      "title": "NET_GRAYLOG_STATE",
-      "description": "Статус службы логирования Graylog (OK - доступен и пишет логи, ERR_HTTP - API недоступен, ERR_INPUTS - остановлены inputs, ERR_INDEXER - ошибка индексатора, WARN_QUEUE - растёт очередь, ERR_HUB_LOW/MID/HI - ошибки отправки хабов, ERR_ROUTER - ошибка роутера, ERR_SW_POE - ошибка коммутатора, DELAYED - задержка доставки, UNKNOWN - нет данных)",
-      "type": "string",
-      "enum": ["OK", "ERR_HTTP", "ERR_INPUTS", "ERR_INDEXER", "WARN_QUEUE", "ERR_HUB_LOW", "ERR_HUB_MID", "ERR_HUB_HI", "ERR_ROUTER", "ERR_SW_POE", "DELAYED", "UNKNOWN"],
-      "tsEnumNames": ["OK", "ERR_HTTP", "ERR_INPUTS", "ERR_INDEXER", "WARN_QUEUE", "ERR_HUB_LOW", "ERR_HUB_MID", "ERR_HUB_HI", "ERR_ROUTER", "ERR_SW_POE", "DELAYED", "UNKNOWN"]
-    },
-    "NetServiceNtpState": {
-      "title": "NetServiceNtpState",
-      "description": "Состояния службы времени NTP",
-      "type": "object",
-      "properties": {
-        "Status": { "$ref": "#/definitions/NET_NTP_STATE" },
-        "HubLow": { "$ref": "#/definitions/NET_NTP_STATE" },
-        "HubMid": { "$ref": "#/definitions/NET_NTP_STATE" },
-        "HubHigh": { "$ref": "#/definitions/NET_NTP_STATE" },
-        "Cameras": { "$ref": "#/definitions/NET_NTP_STATE" }
-      },
-      "required": ["Status", "HubLow", "HubMid", "HubHigh", "Cameras"],
-      "additionalProperties": false
-    },
-    "NetServiceNodeRedState": {
-      "title": "NetServiceNodeRedState",
-      "description": "Состояния службы Node-RED на хабах",
-      "type": "object",
-      "properties": {
-        "HubLow": { "$ref": "#/definitions/NET_NODERED_STATE" },
-        "HubMid": { "$ref": "#/definitions/NET_NODERED_STATE" },
-        "HubHigh": { "$ref": "#/definitions/NET_NODERED_STATE" }
-      },
-      "required": ["HubLow", "HubMid", "HubHigh"],
-      "additionalProperties": false
-    },
-    "NetServiceState": {
-      "title": "NetServiceState",
-      "description": "Состояния системных служб и сервисов",
-      "type": "object",
-      "properties": {
-        "NTP": { "$ref": "#/definitions/NetServiceNtpState" },
-        "DNS": { "$ref": "#/definitions/NET_DNS_STATE" },
-        "MQTT": { "$ref": "#/definitions/NET_MQTT_STATE" },
-        "Redis": { "$ref": "#/definitions/NET_DB_SERVICE_STATE" },
-        "MongoDB": { "$ref": "#/definitions/NET_DB_SERVICE_STATE" },
-        "NodeRED": { "$ref": "#/definitions/NetServiceNodeRedState" }
-      },
-      "required": ["NTP", "DNS", "MQTT", "Redis", "MongoDB", "NodeRED"],
-      "additionalProperties": false
-    },
-    "NetLoggingState": {
-      "title": "NetLoggingState",
-      "description": "Состояние централизованного логирования Graylog",
-      "type": "object",
-      "properties": {
-        "Graylog": { "$ref": "#/definitions/NET_GRAYLOG_STATE" }
-      },
-      "required": ["Graylog"],
-      "additionalProperties": false
-    },
-    "NetState": {
+    "Net": {
       "title": "NetState",
       "description": "Состояния сетевых служб и компонентов аппарата",
       "type": "object",
@@ -428,74 +393,687 @@
           "type": "object",
           "description": "Агрегированные показатели сетевых подсистем",
           "properties": {
-            "Machine": { "$ref": "#/definitions/NET_SUMMARY_STATE" },
-            "LAN": { "$ref": "#/definitions/NET_SUMMARY_STATE" },
-            "WAN": { "$ref": "#/definitions/NET_SUMMARY_STATE" },
-            "Services": { "$ref": "#/definitions/NET_SUMMARY_STATE" },
-            "Hubs": { "$ref": "#/definitions/NET_SUMMARY_STATE" },
-            "Cameras": { "$ref": "#/definitions/NET_SUMMARY_STATE" },
-            "Logging": { "$ref": "#/definitions/NET_SUMMARY_STATE" }
+            "Machine": {
+              "type": "string",
+              "enum": [
+                "READY",
+                "OK",
+                "DEGRADED",
+                "FAIL",
+                "OFFLINE",
+                "UNKNOWN"
+              ],
+              "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
+            },
+            "LAN": {
+              "type": "string",
+              "enum": [
+                "READY",
+                "OK",
+                "DEGRADED",
+                "FAIL",
+                "OFFLINE",
+                "UNKNOWN"
+              ],
+              "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
+            },
+            "WAN": {
+              "type": "string",
+              "enum": [
+                "READY",
+                "OK",
+                "DEGRADED",
+                "FAIL",
+                "OFFLINE",
+                "UNKNOWN"
+              ],
+              "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
+            },
+            "Services": {
+              "type": "string",
+              "enum": [
+                "READY",
+                "OK",
+                "DEGRADED",
+                "FAIL",
+                "OFFLINE",
+                "UNKNOWN"
+              ],
+              "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
+            },
+            "Hubs": {
+              "type": "string",
+              "enum": [
+                "READY",
+                "OK",
+                "DEGRADED",
+                "FAIL",
+                "OFFLINE",
+                "UNKNOWN"
+              ],
+              "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
+            },
+            "Cameras": {
+              "type": "string",
+              "enum": [
+                "READY",
+                "OK",
+                "DEGRADED",
+                "FAIL",
+                "OFFLINE",
+                "UNKNOWN"
+              ],
+              "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
+            },
+            "Logging": {
+              "type": "string",
+              "enum": [
+                "READY",
+                "OK",
+                "DEGRADED",
+                "FAIL",
+                "OFFLINE",
+                "UNKNOWN"
+              ],
+              "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
+            }
           },
-          "required": ["Machine", "LAN", "WAN", "Services", "Hubs", "Cameras", "Logging"],
+          "required": [
+            "Machine",
+            "LAN",
+            "WAN",
+            "Services",
+            "Hubs",
+            "Cameras",
+            "Logging"
+          ],
           "additionalProperties": false
         },
         "Device": {
           "type": "object",
           "description": "Статусы сетевых устройств",
           "properties": {
-            "Router": { "$ref": "#/definitions/NET_DEVICE_STATE" },
-            "SW_PoE": { "$ref": "#/definitions/NET_DEVICE_STATE" },
-            "HubLow": { "$ref": "#/definitions/NET_DEVICE_STATE" },
-            "HubMid": { "$ref": "#/definitions/NET_DEVICE_STATE" },
-            "HubHigh": { "$ref": "#/definitions/NET_DEVICE_STATE" },
-            "Cam1": { "$ref": "#/definitions/NET_DEVICE_STATE" },
-            "Cam2": { "$ref": "#/definitions/NET_DEVICE_STATE" }
+            "Router": {
+              "type": "string",
+              "enum": [
+                "ONLINE",
+                "OFFLINE",
+                "ERR_API",
+                "ERR_CONFIG",
+                "ERR_MANAGEMENT",
+                "ERR_NO_LINK",
+                "ERR_NO_IP",
+                "ERR_SERVICE_ACCESS",
+                "ERR_NO_POE",
+                "ERR_AUTH",
+                "UNKNOWN"
+              ],
+              "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
+            },
+            "SW_PoE": {
+              "type": "string",
+              "enum": [
+                "ONLINE",
+                "OFFLINE",
+                "ERR_API",
+                "ERR_CONFIG",
+                "ERR_MANAGEMENT",
+                "ERR_NO_LINK",
+                "ERR_NO_IP",
+                "ERR_SERVICE_ACCESS",
+                "ERR_NO_POE",
+                "ERR_AUTH",
+                "UNKNOWN"
+              ],
+              "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
+            },
+            "HubLow": {
+              "type": "string",
+              "enum": [
+                "ONLINE",
+                "OFFLINE",
+                "ERR_API",
+                "ERR_CONFIG",
+                "ERR_MANAGEMENT",
+                "ERR_NO_LINK",
+                "ERR_NO_IP",
+                "ERR_SERVICE_ACCESS",
+                "ERR_NO_POE",
+                "ERR_AUTH",
+                "UNKNOWN"
+              ],
+              "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
+            },
+            "HubMid": {
+              "type": "string",
+              "enum": [
+                "ONLINE",
+                "OFFLINE",
+                "ERR_API",
+                "ERR_CONFIG",
+                "ERR_MANAGEMENT",
+                "ERR_NO_LINK",
+                "ERR_NO_IP",
+                "ERR_SERVICE_ACCESS",
+                "ERR_NO_POE",
+                "ERR_AUTH",
+                "UNKNOWN"
+              ],
+              "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
+            },
+            "HubHigh": {
+              "type": "string",
+              "enum": [
+                "ONLINE",
+                "OFFLINE",
+                "ERR_API",
+                "ERR_CONFIG",
+                "ERR_MANAGEMENT",
+                "ERR_NO_LINK",
+                "ERR_NO_IP",
+                "ERR_SERVICE_ACCESS",
+                "ERR_NO_POE",
+                "ERR_AUTH",
+                "UNKNOWN"
+              ],
+              "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
+            },
+            "Cam1": {
+              "type": "string",
+              "enum": [
+                "ONLINE",
+                "OFFLINE",
+                "ERR_API",
+                "ERR_CONFIG",
+                "ERR_MANAGEMENT",
+                "ERR_NO_LINK",
+                "ERR_NO_IP",
+                "ERR_SERVICE_ACCESS",
+                "ERR_NO_POE",
+                "ERR_AUTH",
+                "UNKNOWN"
+              ],
+              "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
+            },
+            "Cam2": {
+              "type": "string",
+              "enum": [
+                "ONLINE",
+                "OFFLINE",
+                "ERR_API",
+                "ERR_CONFIG",
+                "ERR_MANAGEMENT",
+                "ERR_NO_LINK",
+                "ERR_NO_IP",
+                "ERR_SERVICE_ACCESS",
+                "ERR_NO_POE",
+                "ERR_AUTH",
+                "UNKNOWN"
+              ],
+              "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
+            }
           },
-          "required": ["Router", "SW_PoE", "HubLow", "HubMid", "HubHigh", "Cam1", "Cam2"],
+          "required": [
+            "Router",
+            "SW_PoE",
+            "HubLow",
+            "HubMid",
+            "HubHigh",
+            "Cam1",
+            "Cam2"
+          ],
           "additionalProperties": false
         },
         "Link": {
           "type": "object",
           "description": "Статусы физических линков",
           "properties": {
-            "Router_HubLow": { "$ref": "#/definitions/NET_LINK_STATE" },
-            "Router_HubMid": { "$ref": "#/definitions/NET_LINK_STATE" },
-            "Router_HubHigh": { "$ref": "#/definitions/NET_LINK_STATE" },
-            "Router_SW_PoE": { "$ref": "#/definitions/NET_LINK_STATE" },
-            "SW_PoE_Cam1": { "$ref": "#/definitions/NET_LINK_STATE" },
-            "SW_PoE_Cam2": { "$ref": "#/definitions/NET_LINK_STATE" }
+            "Router_HubLow": {
+              "type": "string",
+              "enum": [
+                "UP",
+                "DOWN",
+                "ERR_SPEED",
+                "ERR_ERRORS",
+                "UNKNOWN"
+              ],
+              "description": "Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)"
+            },
+            "Router_HubMid": {
+              "type": "string",
+              "enum": [
+                "UP",
+                "DOWN",
+                "ERR_SPEED",
+                "ERR_ERRORS",
+                "UNKNOWN"
+              ],
+              "description": "Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)"
+            },
+            "Router_HubHigh": {
+              "type": "string",
+              "enum": [
+                "UP",
+                "DOWN",
+                "ERR_SPEED",
+                "ERR_ERRORS",
+                "UNKNOWN"
+              ],
+              "description": "Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)"
+            },
+            "Router_SW_PoE": {
+              "type": "string",
+              "enum": [
+                "UP",
+                "DOWN",
+                "ERR_SPEED",
+                "ERR_ERRORS",
+                "UNKNOWN"
+              ],
+              "description": "Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)"
+            },
+            "SW_PoE_Cam1": {
+              "type": "string",
+              "enum": [
+                "UP",
+                "DOWN",
+                "ERR_SPEED",
+                "ERR_ERRORS",
+                "UNKNOWN"
+              ],
+              "description": "Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)"
+            },
+            "SW_PoE_Cam2": {
+              "type": "string",
+              "enum": [
+                "UP",
+                "DOWN",
+                "ERR_SPEED",
+                "ERR_ERRORS",
+                "UNKNOWN"
+              ],
+              "description": "Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)"
+            }
           },
-          "required": ["Router_HubLow", "Router_HubMid", "Router_HubHigh", "Router_SW_PoE", "SW_PoE_Cam1", "SW_PoE_Cam2"],
+          "required": [
+            "Router_HubLow",
+            "Router_HubMid",
+            "Router_HubHigh",
+            "Router_SW_PoE",
+            "SW_PoE_Cam1",
+            "SW_PoE_Cam2"
+          ],
           "additionalProperties": false
         },
         "PoE": {
           "type": "object",
           "description": "Состояние питания PoE",
           "properties": {
-            "SW_PoE": { "$ref": "#/definitions/NET_POE_STATE" },
-            "Cam1": { "$ref": "#/definitions/NET_POE_STATE" },
-            "Cam2": { "$ref": "#/definitions/NET_POE_STATE" }
+            "SW_PoE": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "OFF",
+                "WARN_BUDGET",
+                "ERR_BUDGET",
+                "ERR_MANAGEMENT",
+                "ERR_POWER_LOW",
+                "ERR_POWER_HIGH",
+                "ERR_PORT",
+                "UNKNOWN"
+              ],
+              "description": "Статус PoE питания (OK - в норме, OFF - отключен, WARN_BUDGET - порог бюджета, ERR_BUDGET - превышение бюджета, ERR_MANAGEMENT - ошибка управления, ERR_POWER_LOW - пониженное потребление, ERR_POWER_HIGH - повышенное потребление, ERR_PORT - ошибка порта, UNKNOWN - нет данных)"
+            },
+            "Cam1": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "OFF",
+                "WARN_BUDGET",
+                "ERR_BUDGET",
+                "ERR_MANAGEMENT",
+                "ERR_POWER_LOW",
+                "ERR_POWER_HIGH",
+                "ERR_PORT",
+                "UNKNOWN"
+              ],
+              "description": "Статус PoE питания (OK - в норме, OFF - отключен, WARN_BUDGET - порог бюджета, ERR_BUDGET - превышение бюджета, ERR_MANAGEMENT - ошибка управления, ERR_POWER_LOW - пониженное потребление, ERR_POWER_HIGH - повышенное потребление, ERR_PORT - ошибка порта, UNKNOWN - нет данных)"
+            },
+            "Cam2": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "OFF",
+                "WARN_BUDGET",
+                "ERR_BUDGET",
+                "ERR_MANAGEMENT",
+                "ERR_POWER_LOW",
+                "ERR_POWER_HIGH",
+                "ERR_PORT",
+                "UNKNOWN"
+              ],
+              "description": "Статус PoE питания (OK - в норме, OFF - отключен, WARN_BUDGET - порог бюджета, ERR_BUDGET - превышение бюджета, ERR_MANAGEMENT - ошибка управления, ERR_POWER_LOW - пониженное потребление, ERR_POWER_HIGH - повышенное потребление, ERR_PORT - ошибка порта, UNKNOWN - нет данных)"
+            }
           },
-          "required": ["SW_PoE", "Cam1", "Cam2"],
+          "required": [
+            "SW_PoE",
+            "Cam1",
+            "Cam2"
+          ],
           "additionalProperties": false
         },
         "Camera": {
           "type": "object",
           "description": "Состояния сервисов видеокамер",
           "properties": {
-            "Cam1_HTTP": { "$ref": "#/definitions/NET_CAMERA_SERVICE_STATE" },
-            "Cam2_HTTP": { "$ref": "#/definitions/NET_CAMERA_SERVICE_STATE" },
-            "Cam1_RTSP": { "$ref": "#/definitions/NET_CAMERA_SERVICE_STATE" },
-            "Cam2_RTSP": { "$ref": "#/definitions/NET_CAMERA_SERVICE_STATE" }
+            "Cam1_HTTP": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_CONNECT",
+                "ERR_AUTH",
+                "ERR_TIMEOUT",
+                "ERR_NO_STREAM",
+                "UNKNOWN"
+              ],
+              "description": "Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)"
+            },
+            "Cam2_HTTP": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_CONNECT",
+                "ERR_AUTH",
+                "ERR_TIMEOUT",
+                "ERR_NO_STREAM",
+                "UNKNOWN"
+              ],
+              "description": "Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)"
+            },
+            "Cam1_RTSP": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_CONNECT",
+                "ERR_AUTH",
+                "ERR_TIMEOUT",
+                "ERR_NO_STREAM",
+                "UNKNOWN"
+              ],
+              "description": "Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)"
+            },
+            "Cam2_RTSP": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_CONNECT",
+                "ERR_AUTH",
+                "ERR_TIMEOUT",
+                "ERR_NO_STREAM",
+                "UNKNOWN"
+              ],
+              "description": "Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)"
+            }
           },
-          "required": ["Cam1_HTTP", "Cam2_HTTP", "Cam1_RTSP", "Cam2_RTSP"],
+          "required": [
+            "Cam1_HTTP",
+            "Cam2_HTTP",
+            "Cam1_RTSP",
+            "Cam2_RTSP"
+          ],
           "additionalProperties": false
         },
         "Service": {
-          "$ref": "#/definitions/NetServiceState"
+          "title": "NetServiceState",
+          "description": "Состояния системных служб и сервисов",
+          "type": "object",
+          "properties": {
+            "NTP": {
+              "title": "NetServiceNtpState",
+              "description": "Состояния службы времени NTP",
+              "type": "object",
+              "properties": {
+                "Status": {
+                  "type": "string",
+                  "enum": [
+                    "OK",
+                    "SYNC",
+                    "UNSYNC",
+                    "ERR_NO_RESPONSE",
+                    "ERR_BAD_TIME",
+                    "ERR_STRATUM",
+                    "ERR_OFFSET",
+                    "ERR_NO_SERVER",
+                    "WARN_OFFSET",
+                    "UNKNOWN"
+                  ],
+                  "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)"
+                },
+                "HubLow": {
+                  "type": "string",
+                  "enum": [
+                    "OK",
+                    "SYNC",
+                    "UNSYNC",
+                    "ERR_NO_RESPONSE",
+                    "ERR_BAD_TIME",
+                    "ERR_STRATUM",
+                    "ERR_OFFSET",
+                    "ERR_NO_SERVER",
+                    "WARN_OFFSET",
+                    "UNKNOWN"
+                  ],
+                  "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)"
+                },
+                "HubMid": {
+                  "type": "string",
+                  "enum": [
+                    "OK",
+                    "SYNC",
+                    "UNSYNC",
+                    "ERR_NO_RESPONSE",
+                    "ERR_BAD_TIME",
+                    "ERR_STRATUM",
+                    "ERR_OFFSET",
+                    "ERR_NO_SERVER",
+                    "WARN_OFFSET",
+                    "UNKNOWN"
+                  ],
+                  "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)"
+                },
+                "HubHigh": {
+                  "type": "string",
+                  "enum": [
+                    "OK",
+                    "SYNC",
+                    "UNSYNC",
+                    "ERR_NO_RESPONSE",
+                    "ERR_BAD_TIME",
+                    "ERR_STRATUM",
+                    "ERR_OFFSET",
+                    "ERR_NO_SERVER",
+                    "WARN_OFFSET",
+                    "UNKNOWN"
+                  ],
+                  "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)"
+                },
+                "Cameras": {
+                  "type": "string",
+                  "enum": [
+                    "OK",
+                    "SYNC",
+                    "UNSYNC",
+                    "ERR_NO_RESPONSE",
+                    "ERR_BAD_TIME",
+                    "ERR_STRATUM",
+                    "ERR_OFFSET",
+                    "ERR_NO_SERVER",
+                    "WARN_OFFSET",
+                    "UNKNOWN"
+                  ],
+                  "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)"
+                }
+              },
+              "required": [
+                "Status",
+                "HubLow",
+                "HubMid",
+                "HubHigh",
+                "Cameras"
+              ],
+              "additionalProperties": false
+            },
+            "DNS": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_NO_RESPONSE",
+                "ERR_BAD_RESPONSE",
+                "ERR_MISSING_RECORD",
+                "ERR_WRONG_RECORD",
+                "ERR_BAD_RESOLVER",
+                "ERR_LOCAL_RESOLVE",
+                "ERR_EXTERNAL_RESOLVE",
+                "UNKNOWN"
+              ],
+              "description": "Статус службы разрешение имён DNS (OK - в норме, ERR_NO_RESPONSE - нет ответа, ERR_BAD_RESPONSE - некорректный ответ, ERR_MISSING_RECORD - нет записи, ERR_WRONG_RECORD - ошибочная запись, ERR_BAD_RESOLVER - ошибка резолвера, ERR_LOCAL_RESOLVE - ошибка локального разрешения, ERR_EXTERNAL_RESOLVE - ошибка внешнего разрешения, UNKNOWN - нет данных)"
+            },
+            "MQTT": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_TCP",
+                "ERR_AUTH",
+                "ERR_PUBSUB",
+                "ERR_LATENCY",
+                "ERR_HUB_LOW",
+                "ERR_HUB_MID",
+                "ERR_HUB_HI",
+                "ERR_RECONNECTS",
+                "WARN_STALE",
+                "ERR_INVALID",
+                "UNKNOWN"
+              ],
+              "description": "Статус брокера MQTT (OK - доступен и работает, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_PUBSUB - ошибка Pub/Sub, ERR_LATENCY - высокая задержка, ERR_HUB_LOW/MID/HI - ошибки хабов, ERR_RECONNECTS - частые переподключения, WARN_STALE - устаревшие данные, ERR_INVALID - невалидные данные, UNKNOWN - нет данных)"
+            },
+            "Redis": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_TCP",
+                "ERR_AUTH",
+                "ERR_COMMAND",
+                "WARN_LATENCY",
+                "WARN_MEMORY",
+                "ERR_REPLICA",
+                "WARN_STORAGE",
+                "UNKNOWN"
+              ],
+              "description": "Статус базы данных Redis/MongoDB (OK - доступна и выполняет команды, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_COMMAND - ошибка выполнения команд, WARN_LATENCY - высокая задержка, WARN_MEMORY - лимит памяти, ERR_REPLICA - ошибка реплики, WARN_STORAGE - лимит диска, UNKNOWN - нет данных)"
+            },
+            "MongoDB": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_TCP",
+                "ERR_AUTH",
+                "ERR_COMMAND",
+                "WARN_LATENCY",
+                "WARN_MEMORY",
+                "ERR_REPLICA",
+                "WARN_STORAGE",
+                "UNKNOWN"
+              ],
+              "description": "Статус базы данных Redis/MongoDB (OK - доступна и выполняет команды, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_COMMAND - ошибка выполнения команд, WARN_LATENCY - высокая задержка, WARN_MEMORY - лимит памяти, ERR_REPLICA - ошибка реплики, WARN_STORAGE - лимит диска, UNKNOWN - нет данных)"
+            },
+            "NodeRED": {
+              "title": "NetServiceNodeRedState",
+              "description": "Состояния службы Node-RED на хабах",
+              "type": "object",
+              "properties": {
+                "HubLow": {
+                  "type": "string",
+                  "enum": [
+                    "OK",
+                    "ERR_HTTP",
+                    "ERR_FLOWS",
+                    "ERR_MQTT",
+                    "ERR_DEPLOY",
+                    "UNKNOWN"
+                  ],
+                  "description": "Статус Node-RED (OK - доступен и потоки работают, ERR_HTTP - API недоступен, ERR_FLOWS - ошибка потоков, ERR_MQTT - нет подключения к MQTT, ERR_DEPLOY - ошибка деплоя, UNKNOWN - нет данных)"
+                },
+                "HubMid": {
+                  "type": "string",
+                  "enum": [
+                    "OK",
+                    "ERR_HTTP",
+                    "ERR_FLOWS",
+                    "ERR_MQTT",
+                    "ERR_DEPLOY",
+                    "UNKNOWN"
+                  ],
+                  "description": "Статус Node-RED (OK - доступен и потоки работают, ERR_HTTP - API недоступен, ERR_FLOWS - ошибка потоков, ERR_MQTT - нет подключения к MQTT, ERR_DEPLOY - ошибка деплоя, UNKNOWN - нет данных)"
+                },
+                "HubHigh": {
+                  "type": "string",
+                  "enum": [
+                    "OK",
+                    "ERR_HTTP",
+                    "ERR_FLOWS",
+                    "ERR_MQTT",
+                    "ERR_DEPLOY",
+                    "UNKNOWN"
+                  ],
+                  "description": "Статус Node-RED (OK - доступен и потоки работают, ERR_HTTP - API недоступен, ERR_FLOWS - ошибка потоков, ERR_MQTT - нет подключения к MQTT, ERR_DEPLOY - ошибка деплоя, UNKNOWN - нет данных)"
+                }
+              },
+              "required": [
+                "HubLow",
+                "HubMid",
+                "HubHigh"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "NTP",
+            "DNS",
+            "MQTT",
+            "Redis",
+            "MongoDB",
+            "NodeRED"
+          ],
+          "additionalProperties": false
         },
         "Logging": {
-          "$ref": "#/definitions/NetLoggingState"
+          "title": "NetLoggingState",
+          "description": "Состояние централизованного логирования Graylog",
+          "type": "object",
+          "properties": {
+            "Graylog": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "ERR_HTTP",
+                "ERR_INPUTS",
+                "ERR_INDEXER",
+                "WARN_QUEUE",
+                "ERR_HUB_LOW",
+                "ERR_HUB_MID",
+                "ERR_HUB_HI",
+                "ERR_ROUTER",
+                "ERR_SW_POE",
+                "DELAYED",
+                "UNKNOWN"
+              ],
+              "description": "Статус службы логирования Graylog (OK - доступен и пишет логи, ERR_HTTP - API недоступен, ERR_INPUTS - остановлены inputs, ERR_INDEXER - ошибка индексатора, WARN_QUEUE - растёт очередь, ERR_HUB_LOW/MID/HI - ошибки отправки хабов, ERR_ROUTER - ошибка роутера, ERR_SW_POE - ошибка коммутатора, DELAYED - задержка доставки, UNKNOWN - нет данных)"
+            }
+          },
+          "required": [
+            "Graylog"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -509,5 +1087,15 @@
       ],
       "additionalProperties": false
     }
-  }
+  },
+  "required": [
+    "Global",
+    "Hub",
+    "Bus",
+    "UPS",
+    "PSU",
+    "Sections",
+    "Net"
+  ],
+  "additionalProperties": false
 }
