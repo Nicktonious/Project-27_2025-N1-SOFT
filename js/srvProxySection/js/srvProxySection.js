@@ -1,8 +1,8 @@
 const { randomUUID } = require('node:crypto');
-const { default: StatesController } = require('../../srvStatesController/js/srvSectionStateController');
-const { GLOBAL_MACHINE_STATE, /*BUS_MEAS_STATE,*/ AVAILABLE_STATE, SECTION_STATUS } = require('../../srvStatesController/ts/IGlobalStates');
 
-const EventEmitter = require('eventemitter2').EventEmitter2;
+/**
+ * @typedef {import('../../srvStatesController/js/srvSectionStateController').default} StatesController
+ */
 
 /*const COMMANDS = {
     GetItem: 'GetItem', //– запрос на выдачу ТМЦ из указанных ячеек;
@@ -15,174 +15,231 @@ const EventEmitter = require('eventemitter2').EventEmitter2;
     SetConfig: 'SetConfig', ///– загрузка конфигурационного файла;
     Maintenance: 'Maintenance', //– перевод аппарата в режим обслуживания
 }*/
+
 class ClassProxySection {
     /**
-     * 
-     * @param {object} param0 
-     * @param {[import('./Messages').TypeTarget]} param0.sections 
+     * @param {object} param0
      * @param {StatesController} param0.StateController
      */
-    constructor({ sections, StateController }) {
-        /** @type {EventEmitter} */
-        this.Events = new EventEmitter();
-        this._Sections = sections;
+    constructor({ StateController }) {
+        if (!StateController) {
+            throw new Error('ClassProxySection: StateController is required');
+        }
+        /** @type {StatesController} */
         this._StateController = StateController;
     }
+
     /**
+     * Базовые топики конфигурации, формируемые из StatesController.Machine.Config.
      * @returns {Array<{ topic: string, payload: any }>}
      */
     get BaseTopics() {
+        const sections = this._StateController.Machine.Config.Sections;
         return [
-            { topic: 'Machine/Sections', payload: this._Sections },
+            {
+                topic: 'Machine/Sections',
+                payload: sections.map(section => ({ id: section.ID })),
+            },
         ];
     }
 
     /**
-     * 
-     * @param {object} param0 
+     * Входные топики команд, на которые подписывается модуль.
+     * @returns {string[]}
+     */
+    get InputTopics() {
+        return ['Machine/Command'];
+    }
+
+    /**
+     * Маршрутизирует заказы транзакции ответственным секциям или формирует FAIL-ответы.
+     * @param {object} param0
      * @param {import("./Messages").Transaction} param0.Transaction
-     * @returns {[{ section: import('./Messages').TypeTarget, order: import('./Messages').Order }]}
+     * @returns {{ commands: Array<{ section: string, order: import('./Messages').Order }>, responses: Array<import('./Messages').Response> }}
      */
     ProcessTransaction({ Transaction }) {
-        if (!this.GlobalStateAllowsCommand()) return;
-        const { ID, Orders } = Transaction;
-        
-        let ordersFiltered = [];
-        for (let _order of Orders) {
-            if (this.IsSectionAvailable(_order.Target)) {
-                ordersFiltered.push({ section: _order.Target.id, _order });
+        const commands = [];
+        const responses = [];
+        const orders = Transaction?.Orders ?? [];
+        const globalAllowed = this.GlobalStateAllowsCommand();
+
+        for (const order of orders) {
+            if (globalAllowed && this.IsSectionAvailable(order?.Target)) {
+                commands.push({ section: order.Target.id, order });
             } else {
-                // this._Logger.Log({ level: 'W', msg: `Команда ${_order.Command} для секции ${_order.Target.name} не разрешена` });
-                for (let Cell of _order.Cells) {
-                    const response = this.CreateResponse({ Transaction, Target: _order.Target, Cell });
-                    this.RouteResponse(response);
-                }
+                responses.push(...this._createFailResponses(Transaction, order));
             }
         }
-        return ordersFiltered;
+
+        return { commands, responses };
     }
 
     /**
+     * Формирует FAIL-ответы для заказа (по каждой ячейке или без Cell).
+     * @param {import("./Messages").Transaction} Transaction
+     * @param {import("./Messages").Order} order
+     * @returns {Array<import("./Messages").Response>}
+     */
+    _createFailResponses(Transaction, order) {
+        const cells = Array.isArray(order?.Cells) && order.Cells.length > 0
+            ? order.Cells
+            : [undefined];
+
+        return cells.map(Cell => this.CreateResponse({
+            Transaction,
+            Target: order?.Target,
+            Cell,
+        }));
+    }
+
+    /**
+     * Обрабатывает ответ от секции и готовит сообщение для публикации.
      * @param {object} param0
-     * @param {string} param0.section
-     * @param {import("./HiLvlMessages").Response} param0.Response 
+     * @param {import("./HiLvlMessages").Response} param0.Response
      */
     ProcessResponse({ Response }) {
-        let section = this.GetSectionByTarget(Response.Target);
-        if (section)
+        if (this.GetSectionIndexById(Response?.Target?.id) !== -1) {
             return { topic: 'Machine/Response', payload: Response };
+        }
     }
-    
+
     /**
-     * @param {import("./Messages").TypeTarget} tag 
-     * @returns {import("./Messages").TypeTarget | undefined}
+     * Возвращает индекс секции в Config.Sections / States.Sections по id.
+     * @param {string | undefined} sectionId
+     * @returns {number}
+     */
+    GetSectionIndexById(sectionId) {
+        if (sectionId === undefined || sectionId === null) return -1;
+        return this._StateController.Machine.Config.Sections.findIndex(
+            section => section.ID === sectionId
+        );
+    }
+
+    /**
+     * Ищет конфигурацию секции строго по tag.id.
+     * @param {import("./Messages").TypeTarget} tag
+     * @returns {object | undefined}
      */
     GetSectionByTarget(tag) {
-        return this._Sections.find(section => section.id === tag.id || section.name === tag.name);
+        const sectionIndex = this.GetSectionIndexById(tag?.id);
+        if (sectionIndex === -1) return undefined;
+        return this._StateController.Machine.Config.Sections[sectionIndex];
     }
 
     /**
-     * @method
+     * Определяет индекс шины питания для указанной секции из Config.Power.Bus.
+     * @param {object} sectionConfig
+     * @returns {number}
+     */
+    GetBusIndexForSection(sectionConfig) {
+        const buses = this._StateController.Machine.Config.Power?.Bus ?? [];
+
+        if (typeof sectionConfig?.PowerBus === 'number') {
+            return sectionConfig.PowerBus >= 0 && sectionConfig.PowerBus < buses.length
+                ? sectionConfig.PowerBus
+                : -1;
+        }
+        if (typeof sectionConfig?.PowerBus === 'string') {
+            return buses.findIndex(bus => bus.ID === sectionConfig.PowerBus);
+        }
+
+        return -1;
+    }
+
+    /**
+     * Проверяет доступность секции по target.id, её состояния и шины питания.
      * @param {import("./Messages").TypeTarget} target
-     * @returns {boolean} 
+     * @returns {boolean}
      */
     IsSectionAvailable(target) {
-        const sectionId = target.id == process.env.SPIRAL_SECTION_ID ? 0 : 1;
+        const sectionIndex = this.GetSectionIndexById(target?.id);
+        if (sectionIndex === -1) return false;
+        if (!this.SectionStateAllowsCommand(sectionIndex)) return false;
 
-        return (this.SectionStateAllowsCommand(sectionId) &&
-                this.SectionPSUAllowsCommand(sectionId));
-    }
-    
-    /**
-     * @method
-     * @param {import("./Messages").Order} order 
-     */
-    IsGetItemOrderValid(order) {
-        if (order.Cells.length == 0) return false;
-        const section = this._StateController.Machine.States.Sections[order.Target.name];
-        if (!section) return false;
-        const hasFaultCells = order.Cells.some(cell => !sectionState.isCellAvailable(cell));
-        return hasFaultCells;
+        const sectionConfig = this._StateController.Machine.Config.Sections[sectionIndex];
+        if (sectionConfig.PowerBus !== undefined && sectionConfig.PowerBus !== null) {
+            const busIndex = this.GetBusIndexForSection(sectionConfig);
+            if (busIndex === -1 || !this.SectionBusAllowsCommand(busIndex)) return false;
+        }
+
+        return true;
     }
 
     /**
-     * 
-     * @param {object} param0 
-     * @returns 
+     * Формирует транзакцию от HID-устройства (QR/RFID).
+     * @param {object} param0
+     * @returns {object | undefined}
      */
     ProcessHID(param0) {
-        const { type, barcode, device } = param0 ?? {};
-        if (!['qr', 'rfid'].includes(type.toLowerCase?.())) return;
-        return { 
+        const { type, barcode } = param0 ?? {};
+        if (typeof type !== 'string') return;
+
+        const normalizedType = type.toLowerCase();
+        if (!['qr', 'rfid'].includes(normalizedType)) return;
+
+        return {
             topic: `Machine/${type.toUpperCase()}`,
             payload: {
                 Transaction: {
-                    ID: crypto.randomUUID(),					
-                    Timestamp: new Date().getTime(),
-                    User: {	},						
-                    Source: `Lo-level - ${type.toUpperCase()}`,        
-                    Target: {								
-                        id: '',							 // идентификатор аппарата
-                        name: 'Hi-level',				 // имя объекта назначения
-                        type: 'Hi-level control',	
-                        article: '12qw-5577-a7f8'			
+                    ID: randomUUID(),
+                    Timestamp: Date.now(),
+                    User: {},
+                    Source: `Lo-level - ${type.toUpperCase()}`,
+                    Target: {
+                        id: this._StateController.Machine.Config.Global.ID,
                     },
-                    Order: { barcode }	
-                }
-            }
-        }
+                    Order: { barcode },
+                },
+            },
+        };
     }
 
     FilterResp(com, resp) {
         return com.ID == resp.ParentID;
     }
 
-    RouteCommand(msg) {
-        this.Events.emit('command', msg);
-    }
-
-    RouteResponse(msg) {
-        this.Events.emit('response', msg);
-    }
-
     /**
-     * 
-     * @param {import("./Messages").Transaction} Transaction 
-     * @param {import('./Messages').TypeTarget} Target 
-     * @param {import('./Messages').Cell} Cell 
+     * @param {object} param0
+     * @param {import("./Messages").Transaction} param0.Transaction
+     * @param {import('./Messages').TypeTarget} param0.Target
+     * @param {import('./Messages').Cell} [param0.Cell]
      * @returns {import("./Messages").Response}
      */
-    CreateResponse({Transaction, Target, Cell }) {
-        const ID = randomUUID();
-        const { ID: ParentID } = Transaction;
+    CreateResponse({ Transaction, Target, Cell }) {
         return {
             Response: {
-                ID,					 // уникальный идентификатор
-                ParentID,			 // идентификатор транзакции, на которую отвечаем
-                Timestamp: new Date().getTime(),  //new Date().toString().slice(0, 33)  // время выполнения транзакции
-                Target: Target,
+                ID: randomUUID(),
+                ParentID: Transaction?.ID,
+                Timestamp: Date.now(),
+                Target,
                 Cell,
-                Result: 'FAIL',                      
-            }
-        }
+                Result: 'FAIL',
+            },
+        };
     }
 
     GlobalStateAllowsCommand() {
-        const { Mode, Env } = this._StateController.Machine.States;
-        return Mode == GLOBAL_MACHINE_STATE.OK;
+        const globalState = this._StateController.Machine.States.Global;
+        return (
+            globalState.Mode === 'RUNNING' &&
+            globalState.Status !== 'ERROR' &&
+            globalState.Action !== 'BLOCKED'
+        );
     }
 
-    SectionStateAllowsCommand(sectionId) {
-        const sectionState = this._StateController.Machine.States.Sections[sectionId];
-        if (sectionState?.Status != SECTION_STATUS.IDLE 
-            ||sectionState?.IsAvailable != AVAILABLE_STATE.YES) return false;
-        return true;
+    SectionStateAllowsCommand(sectionIndex) {
+        const sectionState = this._StateController.Machine.States.Sections[sectionIndex];
+        if (!sectionState) return false;
+        if (sectionState.IsAvailable !== 'YES') return false;
+        if (sectionState.Action && sectionState.Action !== 'IDLE') return false;
+        return sectionState.Status === 'IDLE' || sectionState.Status === 'OK';
     }
 
-    SectionPSUAllowsCommand(sectionId) {
-        const psuId = sectionId + 2;
-        let psuState = this._StateController.Machine.States.PSU?.[psuId];
-        return !(psuState?.ShortCircuit == 'YES' || psuState?.Enabled == 'NO');
+    SectionBusAllowsCommand(busIndex) {
+        const busState = this._StateController.Machine.States.Bus[busIndex];
+        if (!busState) return false;
+        return busState.Voltage === 'OK' && busState.Current === 'OK';
     }
 }
+
 module.exports = ClassProxySection;
