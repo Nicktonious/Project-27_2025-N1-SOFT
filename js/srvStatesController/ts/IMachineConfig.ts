@@ -216,7 +216,10 @@ export interface BatteryConfig {
    * Модель батареи
    */
   Model: string;
-  Type: BATTERY_TYPE;
+  /**
+   * Тип аккумулятора (lipo - литий-полимерный, lead - свинцово-кислотный)
+   */
+  Type: "lipo" | "lead";
   /**
    * Номинальное напряжение батареи, В
    */
@@ -230,7 +233,10 @@ export interface BatteryConfig {
  * Параметры рабочего канала связи и управления устройством в АСУ
  */
 export interface ControlConfig {
-  Protocol: CONTROL_PROTOCOL;
+  /**
+   * Протокол подключения и управления устройством
+   */
+  Protocol: "ModbusRTU" | "ModbusTCP" | "HTTP" | "CAN";
   /**
    * Идентификатор полевой шины (RS485 или CAN)
    */
@@ -431,7 +437,10 @@ export interface WanConfig {
    * Имя uplink-порта
    */
   Name: string;
-  Mode: WAN_MODE;
+  /**
+   * Режим работы WAN-порта (static - статический IP, dhcp - динамический IP)
+   */
+  Mode: "static" | "dhcp";
   /**
    * IP-адрес (для static режима)
    */
@@ -664,7 +673,10 @@ export interface SectionConfig {
    * Идентификатор секции
    */
   ID: string;
-  Type: SECTION_TYPE;
+  /**
+   * Тип секции вендингового аппарата (POST - постомат, SPIRAL - спиральная секция, WEIGHT - весовая секция приёма лома, DOZER - диспенсер сыпучих/жидких материалов)
+   */
+  Type: "POST" | "SPIRAL" | "WEIGHT" | "DOZER";
   /**
    * Число полок в секции
    */
@@ -800,37 +812,4 @@ export interface SectionLiftConfig {
    * Максимальный этаж/уровень лифта
    */
   MaxLevel: number;
-}
-
-/**
- * Тип аккумулятора (lipo - литий-полимерный, lead - свинцово-кислотный)
- */
-export enum BATTERY_TYPE {
-  LIPO = "lipo",
-  LEAD = "lead"
-}
-/**
- * Протокол подключения и управления устройством
- */
-export enum CONTROL_PROTOCOL {
-  MODBUS_RTU = "ModbusRTU",
-  MODBUS_TCP = "ModbusTCP",
-  HTTP = "HTTP",
-  CAN = "CAN"
-}
-/**
- * Режим работы WAN-порта (static - статический IP, dhcp - динамический IP)
- */
-export enum WAN_MODE {
-  STATIC = "static",
-  DHCP = "dhcp"
-}
-/**
- * Тип секции вендингового аппарата (POST - постомат, SPIRAL - спиральная секция, WEIGHT - весовая секция приёма лома, DOZER - диспенсер сыпучих/жидких материалов)
- */
-export enum SECTION_TYPE {
-  POST = "POST",
-  SPIRAL = "SPIRAL",
-  WEIGHT = "WEIGHT",
-  DOZER = "DOZER"
 }

@@ -38,13 +38,9 @@
       "enum": [
         "OK",
         "ERROR",
-        "BLOCKED",
-        "IDLE",
-        "DISPENSE",
-        "DELIVERY",
-        "LOADING"
+        "BLOCKED"
       ],
-      "description": "Статус секции (OK - штатно, ERROR - секция работает с ошибками, BLOCKED - секция недоступна, а также IDLE/DISPENSE/DELIVERY/LOADING для обратной совместимости)"
+      "description": "Статус секции (OK - штатно, ERROR - секция работает с ошибками, BLOCKED - секция недоступна)"
     },
     "Rows": {
       "type": "array",

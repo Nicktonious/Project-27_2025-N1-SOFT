@@ -15,10 +15,31 @@ export type SpiralSectionState = BaseSectionState & {
    * Массив состояний ячеек спиральной секции
    */
   Cells?: {
-    Status?: SPIRAL_CELL_STATE;
+    /**
+     * Флаги состояния ячейки спиральной секции (OK - в норме, OPENING - открывается, OVERLOAD_I - повышенный ток, OVERLOAD_V - повышенное напряжение, BLOCKED - заблокирована, ERROR - ошибка, SERVICE - обслуживание, ERR_TAMPER - ошибка тампера, ERR_TAMPER_BAD_POS - некорректная позиция, ACTUATOR_SHORT_CIRCUIT - КЗ актуатора, ACTUATOR_NO_POWER - нет питания, ERR_MECHANICAL - механическая поломка, OVERLOAD - перегрузка, TAMPER_BAD_POS_ERROR - ошибка начального положения тампера, NOT_CLOSED - ячейка открыта слишком долго)
+     */
+    Status?:
+      | "OK"
+      | "OPENING"
+      | "OVERLOAD_I"
+      | "OVERLOAD_V"
+      | "BLOCKED"
+      | "ERROR"
+      | "SERVICE"
+      | "ERR_TAMPER"
+      | "ERR_TAMPER_BAD_POS"
+      | "ACTUATOR_SHORT_CIRCUIT"
+      | "ACTUATOR_NO_POWER"
+      | "ERR_MECHANICAL"
+      | "OVERLOAD"
+      | "TAMPER_BAD_POS_ERROR"
+      | "NOT_CLOSED";
     [k: string]: unknown;
   }[];
-  _LegacyDeliveryBox?: DELIVERY_BOX_STATE;
+  /**
+   * Флаги состояния лючка выдачи (OPENED - люк открыт, CLOSED - люк закрыт, ERR_MECHANICAL - механическая поломка)
+   */
+  _LegacyDeliveryBox?: "OPENED" | "CLOSED" | "ERR_MECHANICAL";
   [k: string]: unknown;
 };
 
@@ -58,19 +79,40 @@ export interface GlobalMachineState {
    * Дата и время введения аппарата в эксплуатацию
    */
   StartDate: string;
-  Action: GLOBAL_ACTION;
-  Status: MACHINE_STATUS;
-  Mode: GLOBAL_MACHINE_STATE;
-  MainsVoltage: MEAS_STATE;
+  /**
+   * Флаги действия аппарата в целом (IDLE - ожидание команды ВУ, COMMAND - выполнение команды выдачи, BLOCKED - выполнение команд ВУ заблокировано)
+   */
+  Action: "IDLE" | "COMMAND" | "BLOCKED";
+  /**
+   * Глобальный статус работоспособности аппарата (OK - штатный режим, WARNING - режим частичной работоспособности, ERROR - нештатный режим)
+   */
+  Status: "OK" | "WARNING" | "ERROR";
+  /**
+   * Глобальные режимы работы аппарата (RUNNING - штатный режим, SERVICE - техническое обслуживание, DEPLOY - обновление прошивки, RESTART - режим перезапуска, STOP - режим останова)
+   */
+  Mode: "RUNNING" | "SERVICE" | "DEPLOY" | "RESTART" | "STOP";
+  /**
+   * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+   */
+  MainsVoltage: "OK" | "ERR_HIGH" | "ERR_LOW";
   Env: EnvState;
-  Resource: RESOURCE_STATE;
+  /**
+   * Общее состояние моторесурса аппарата (OK - в допуске, WARNING - требуется обслуживание, ERROR - моторесурс исчерпан)
+   */
+  Resource: "OK" | "WARNING" | "ERROR";
 }
 /**
  * Флаги состояния датчиков окружающей среды
  */
 export interface EnvState {
-  Temp: MEAS_STATE;
-  Hum: MEAS_STATE;
+  /**
+   * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+   */
+  Temp: "OK" | "ERR_HIGH" | "ERR_LOW";
+  /**
+   * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+   */
+  Hum: "OK" | "ERR_HIGH" | "ERR_LOW";
 }
 /**
  * Флаги состояния микрокомпьютеров (хабов)
@@ -80,51 +122,108 @@ export interface HubState {
    * Хаб нижнего уровня (НУ)
    */
   Low: {
-    Temp: MEAS_STATE;
+    /**
+     * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+     */
+    Temp: "OK" | "ERR_HIGH" | "ERR_LOW";
   };
   /**
    * Хаб среднего уровня (СУ)
    */
   Mid: {
-    Temp: MEAS_STATE;
+    /**
+     * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+     */
+    Temp: "OK" | "ERR_HIGH" | "ERR_LOW";
   };
   /**
    * Хаб верхнего уровня (ВУ)
    */
   High: {
-    Temp: MEAS_STATE;
+    /**
+     * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+     */
+    Temp: "OK" | "ERR_HIGH" | "ERR_LOW";
   };
 }
 /**
  * Флаги состояния шины электропитания
  */
 export interface BusState {
-  Voltage: MEAS_STATE;
-  Current: BUS_CURRENT_STATE;
+  /**
+   * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+   */
+  Voltage: "OK" | "ERR_HIGH" | "ERR_LOW";
+  /**
+   * Статус тока шины или источника питания (OK - в норме, ERR_HIGH - повышенный ток)
+   */
+  Current: "OK" | "ERR_HIGH";
 }
 /**
  * Флаги состояния источника бесперебойного питания (ИБП)
  */
 export interface UpsState {
-  VoltageIn: MEAS_STATE;
-  VoltageOut: MEAS_STATE;
-  CurrentOut: BUS_CURRENT_STATE;
-  Temp: MEAS_STATE;
-  ShortCircuit: AVAILABLE_STATE;
-  Enabled: AVAILABLE_STATE;
-  Resource: AVAILABLE_STATE;
+  /**
+   * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+   */
+  VoltageIn: "OK" | "ERR_HIGH" | "ERR_LOW";
+  /**
+   * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+   */
+  VoltageOut: "OK" | "ERR_HIGH" | "ERR_LOW";
+  /**
+   * Статус тока шины или источника питания (OK - в норме, ERR_HIGH - повышенный ток)
+   */
+  CurrentOut: "OK" | "ERR_HIGH";
+  /**
+   * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+   */
+  Temp: "OK" | "ERR_HIGH" | "ERR_LOW";
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  ShortCircuit: "YES" | "NO";
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  Enabled: "YES" | "NO";
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  Resource: "YES" | "NO";
 }
 /**
  * Флаги состояния источника питания (ИП)
  */
 export interface PsuState {
-  VoltageIn: MEAS_STATE;
-  VoltageOut: MEAS_STATE;
-  CurrentOut: BUS_CURRENT_STATE;
-  Temp: MEAS_STATE;
-  ShortCircuit: AVAILABLE_STATE;
-  Enabled: AVAILABLE_STATE;
-  Resource: AVAILABLE_STATE;
+  /**
+   * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+   */
+  VoltageIn: "OK" | "ERR_HIGH" | "ERR_LOW";
+  /**
+   * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+   */
+  VoltageOut: "OK" | "ERR_HIGH" | "ERR_LOW";
+  /**
+   * Статус тока шины или источника питания (OK - в норме, ERR_HIGH - повышенный ток)
+   */
+  CurrentOut: "OK" | "ERR_HIGH";
+  /**
+   * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
+   */
+  Temp: "OK" | "ERR_HIGH" | "ERR_LOW";
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  ShortCircuit: "YES" | "NO";
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  Enabled: "YES" | "NO";
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  Resource: "YES" | "NO";
 }
 /**
  * JSON Schema для базового состояния секции (BaseSectionState)
@@ -134,18 +233,30 @@ export interface BaseSectionState {
    * Наименование секции (например, 'spiral', 'postomat')
    */
   Name?: string;
-  IsAvailable?: AVAILABLE_STATE1;
-  Door?: DOOR_STATE;
-  Action: SECTION_ACTION;
-  Status: SECTION_STATUS;
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  IsAvailable?: "YES" | "NO";
+  /**
+   * Состояние сервисной двери секции (CLOSED - закрыта, OPEN - открыта)
+   */
+  Door?: "CLOSED" | "OPEN";
+  /**
+   * Действие секции (IDLE - секция простаивает, DISPENSE - секция занимается выдачей ТМЦ, LOADING - в секцию загружают ТМЦ)
+   */
+  Action: "IDLE" | "DISPENSE" | "LOADING";
+  /**
+   * Статус секции (OK - штатно, ERROR - секция работает с ошибками, BLOCKED - секция недоступна)
+   */
+  Status: "OK" | "ERROR" | "BLOCKED";
   /**
    * Массив состояний строк (полок) секции
    */
-  Rows: LINE_STATE[];
+  Rows: ("OK" | "BLOCKED")[];
   /**
    * Массив состояний столбцов секции
    */
-  Cols: LINE_STATE[];
+  Cols: ("OK" | "BLOCKED")[];
   /**
    * Массив состояний ячеек секции
    */
@@ -162,40 +273,84 @@ export interface BaseSectionState {
  * Объект состояния ячейки секции (Status, Action, Resource)
  */
 export interface TYPE_CELL {
-  Status: CELL_STATE;
-  Action: CELL_ACTION;
-  Resource: AVAILABLE_STATE1;
+  /**
+   * Флаги состояния ячейки (OK - штатно, OVERLOAD_I - повышенный ток, OVERLOAD_V - повышенное напряжение, BLOCKED - заблокирована, ERROR - ошибка, SERVICE - обслуживание, ERR_TAMPER - ошибка тампера, ERR_TAMPER_BAD_POS - некорректная позиция, ACTUATOR_SHORT_CIRCUIT - КЗ актуатора, ACTUATOR_NO_POWER - нет питания, ERR_MECHANICAL - механическая поломка)
+   */
+  Status:
+    | "OK"
+    | "OVERLOAD_I"
+    | "OVERLOAD_V"
+    | "BLOCKED"
+    | "ERROR"
+    | "SERVICE"
+    | "ERR_TAMPER"
+    | "ERR_TAMPER_BAD_POS"
+    | "ACTUATOR_SHORT_CIRCUIT"
+    | "ACTUATOR_NO_POWER"
+    | "ERR_MECHANICAL";
+  /**
+   * Флаги состояния действия ячейки (IDLE - закрыта/в ждущем режиме, ACTION - отрабатывает команду выдачи, OPEN - открыта, NOT_CLOSED - открыта слишком долго)
+   */
+  Action: "IDLE" | "ACTION" | "OPEN" | "NOT_CLOSED";
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  Resource: "YES" | "NO";
 }
 /**
  * Объект состояния модуля ввода-вывода (IO)
  */
 export interface TYPE_IO {
-  Status: IO_STATE;
+  /**
+   * Состояние модуля ввода-вывода (OK - в норме, ERR_NO_LINK - потеряно соединение с IO модулем)
+   */
+  Status: "OK" | "ERR_NO_LINK";
   /**
    * Массив состояний цифровых выходов DO
    */
-  DO: IO_PORT_STATE[];
+  DO: ("OK" | "ERROR")[];
   /**
    * Массив состояний цифровых входов DI
    */
-  DI: IO_PORT_STATE[];
-  Resource: AVAILABLE_STATE1;
+  DI: ("OK" | "ERROR")[];
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  Resource: "YES" | "NO";
 }
 /**
  * Состояние лифта спиральной секции (Status, Action, Resource)
  */
 export interface LiftState {
-  Status: LIFT_STATE;
-  Action: LIFT_ACTION;
-  Resource: AVAILABLE_STATE1;
+  /**
+   * Флаги состояния лифта (OK - в норме, OVERLOAD - перегрузка, BLOCKED - недоступен, SHORT_CIRCUIT - короткое замыкание, NO_POWER - отсутствует питание, ERR_TAMPER - тампер вышел из строя, ERR_LEVEL - неисправен датчик уровня, ERR_MECHANICAL - механическая поломка)
+   */
+  Status: "OK" | "OVERLOAD" | "BLOCKED" | "SHORT_CIRCUIT" | "NO_POWER" | "ERR_TAMPER" | "ERR_LEVEL" | "ERR_MECHANICAL";
+  /**
+   * Флаги действия лифта (IDLE - неактивен, MOVING_UP - лифт движется вверх, MOVING_DOWN - лифт движется вниз)
+   */
+  Action: "IDLE" | "MOVING_UP" | "MOVING_DOWN";
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  Resource: "YES" | "NO";
 }
 /**
  * Состояние лючка выдачи спиральной секции (Status, Action, Resource)
  */
 export interface DeliveryBoxState {
-  Status: DELIVERY_BOX_STATUS;
-  Action: DELIVERY_BOX_ACTION;
-  Resource: AVAILABLE_STATE1;
+  /**
+   * Флаги состояния лючка выдачи (OK - исправен, BLOCKED - люк заблокирован, ERR_MECHANICAL - механическая поломка люка)
+   */
+  Status: "OK" | "BLOCKED" | "ERR_MECHANICAL";
+  /**
+   * Флаги действия лючка выдачи (OPEN - люк открыт, CLOSED - люк закрыт)
+   */
+  Action: "OPEN" | "CLOSED";
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  Resource: "YES" | "NO";
 }
 /**
  * Состояния сетевых служб и компонентов аппарата
@@ -205,53 +360,134 @@ export interface NetState {
    * Агрегированные показатели сетевых подсистем
    */
   Summary: {
-    Machine: NET_SUMMARY_STATE;
-    LAN: NET_SUMMARY_STATE;
-    WAN: NET_SUMMARY_STATE;
-    Services: NET_SUMMARY_STATE;
-    Hubs: NET_SUMMARY_STATE;
-    Cameras: NET_SUMMARY_STATE;
-    Logging: NET_SUMMARY_STATE;
+    /**
+     * Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)
+     */
+    Machine: "READY" | "DEGRADED" | "OFFLINE" | "UNKNOWN";
+    /**
+     * Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)
+     */
+    LAN: "OK" | "DEGRADED" | "FAIL" | "UNKNOWN";
+    /**
+     * Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)
+     */
+    WAN: "OK" | "DEGRADED" | "FAIL" | "UNKNOWN";
+    /**
+     * Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)
+     */
+    Services: "READY" | "DEGRADED" | "FAIL" | "UNKNOWN";
+    /**
+     * Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)
+     */
+    Hubs: "READY" | "DEGRADED" | "FAIL" | "UNKNOWN";
+    /**
+     * Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)
+     */
+    Cameras: "READY" | "DEGRADED" | "FAIL" | "UNKNOWN";
+    /**
+     * Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)
+     */
+    Logging: "READY" | "DEGRADED" | "FAIL" | "UNKNOWN";
   };
   /**
    * Статусы сетевых устройств
    */
   Device: {
-    Router: NET_DEVICE_STATE;
-    SW_PoE: NET_DEVICE_STATE;
-    HubLow: NET_DEVICE_STATE;
-    HubMid: NET_DEVICE_STATE;
-    HubHigh: NET_DEVICE_STATE;
-    Cam1: NET_DEVICE_STATE;
-    Cam2: NET_DEVICE_STATE;
+    /**
+     * Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)
+     */
+    Router: "ONLINE" | "OFFLINE" | "ERR_API" | "ERR_CONFIG" | "UNKNOWN";
+    /**
+     * Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)
+     */
+    SW_PoE: "ONLINE" | "OFFLINE" | "ERR_MANAGEMENT" | "ERR_CONFIG" | "UNKNOWN";
+    /**
+     * Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)
+     */
+    HubLow: "ONLINE" | "OFFLINE" | "ERR_NO_LINK" | "ERR_NO_IP" | "ERR_SERVICE_ACCESS" | "UNKNOWN";
+    /**
+     * Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)
+     */
+    HubMid: "ONLINE" | "OFFLINE" | "ERR_NO_LINK" | "ERR_NO_IP" | "ERR_SERVICE_ACCESS" | "UNKNOWN";
+    /**
+     * Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)
+     */
+    HubHigh: "ONLINE" | "OFFLINE" | "ERR_NO_LINK" | "ERR_NO_IP" | "ERR_SERVICE_ACCESS" | "UNKNOWN";
+    /**
+     * Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)
+     */
+    Cam1: "ONLINE" | "OFFLINE" | "ERR_NO_LINK" | "ERR_NO_POE" | "ERR_AUTH" | "UNKNOWN";
+    /**
+     * Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)
+     */
+    Cam2: "ONLINE" | "OFFLINE" | "ERR_NO_LINK" | "ERR_NO_POE" | "ERR_AUTH" | "UNKNOWN";
   };
   /**
    * Статусы физических линков
    */
   Link: {
-    Router_HubLow: NET_LINK_STATE;
-    Router_HubMid: NET_LINK_STATE;
-    Router_HubHigh: NET_LINK_STATE;
-    Router_SW_PoE: NET_LINK_STATE;
-    SW_PoE_Cam1: NET_LINK_STATE;
-    SW_PoE_Cam2: NET_LINK_STATE;
+    /**
+     * Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)
+     */
+    Router_HubLow: "UP" | "DOWN" | "ERR_SPEED" | "ERR_ERRORS" | "UNKNOWN";
+    /**
+     * Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)
+     */
+    Router_HubMid: "UP" | "DOWN" | "ERR_SPEED" | "ERR_ERRORS" | "UNKNOWN";
+    /**
+     * Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)
+     */
+    Router_HubHigh: "UP" | "DOWN" | "ERR_SPEED" | "ERR_ERRORS" | "UNKNOWN";
+    /**
+     * Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)
+     */
+    Router_SW_PoE: "UP" | "DOWN" | "ERR_SPEED" | "ERR_ERRORS" | "UNKNOWN";
+    /**
+     * Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)
+     */
+    SW_PoE_Cam1: "UP" | "DOWN" | "ERR_SPEED" | "ERR_ERRORS" | "UNKNOWN";
+    /**
+     * Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)
+     */
+    SW_PoE_Cam2: "UP" | "DOWN" | "ERR_SPEED" | "ERR_ERRORS" | "UNKNOWN";
   };
   /**
    * Состояние питания PoE
    */
   PoE: {
-    SW_PoE: NET_POE_STATE;
-    Cam1: NET_POE_STATE;
-    Cam2: NET_POE_STATE;
+    /**
+     * Статус PoE питания (OK - в норме, OFF - отключен, WARN_BUDGET - порог бюджета, ERR_BUDGET - превышение бюджета, ERR_MANAGEMENT - ошибка управления, ERR_POWER_LOW - пониженное потребление, ERR_POWER_HIGH - повышенное потребление, ERR_PORT - ошибка порта, UNKNOWN - нет данных)
+     */
+    SW_PoE: "OK" | "WARN_BUDGET" | "ERR_BUDGET" | "ERR_MANAGEMENT" | "UNKNOWN";
+    /**
+     * Статус PoE питания (OK - в норме, OFF - отключен, WARN_BUDGET - порог бюджета, ERR_BUDGET - превышение бюджета, ERR_MANAGEMENT - ошибка управления, ERR_POWER_LOW - пониженное потребление, ERR_POWER_HIGH - повышенное потребление, ERR_PORT - ошибка порта, UNKNOWN - нет данных)
+     */
+    Cam1: "OK" | "OFF" | "ERR_POWER_LOW" | "ERR_POWER_HIGH" | "ERR_PORT" | "UNKNOWN";
+    /**
+     * Статус PoE питания (OK - в норме, OFF - отключен, WARN_BUDGET - порог бюджета, ERR_BUDGET - превышение бюджета, ERR_MANAGEMENT - ошибка управления, ERR_POWER_LOW - пониженное потребление, ERR_POWER_HIGH - повышенное потребление, ERR_PORT - ошибка порта, UNKNOWN - нет данных)
+     */
+    Cam2: "OK" | "OFF" | "ERR_POWER_LOW" | "ERR_POWER_HIGH" | "ERR_PORT" | "UNKNOWN";
   };
   /**
    * Состояния сервисов видеокамер
    */
   Camera: {
-    Cam1_HTTP: NET_CAMERA_SERVICE_STATE;
-    Cam2_HTTP: NET_CAMERA_SERVICE_STATE;
-    Cam1_RTSP: NET_CAMERA_SERVICE_STATE;
-    Cam2_RTSP: NET_CAMERA_SERVICE_STATE;
+    /**
+     * Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)
+     */
+    Cam1_HTTP: "OK" | "ERR_CONNECT" | "ERR_AUTH" | "ERR_TIMEOUT" | "UNKNOWN";
+    /**
+     * Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)
+     */
+    Cam2_HTTP: "OK" | "ERR_CONNECT" | "ERR_AUTH" | "ERR_TIMEOUT" | "UNKNOWN";
+    /**
+     * Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)
+     */
+    Cam1_RTSP: "OK" | "ERR_CONNECT" | "ERR_AUTH" | "ERR_NO_STREAM" | "ERR_TIMEOUT" | "UNKNOWN";
+    /**
+     * Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)
+     */
+    Cam2_RTSP: "OK" | "ERR_CONNECT" | "ERR_AUTH" | "ERR_NO_STREAM" | "ERR_TIMEOUT" | "UNKNOWN";
   };
   Service: NetServiceState;
   Logging: NetLoggingState;
@@ -261,384 +497,72 @@ export interface NetState {
  */
 export interface NetServiceState {
   NTP: NetServiceNtpState;
-  DNS: NET_DNS_STATE;
-  MQTT: NET_MQTT_STATE;
-  Redis: NET_DB_SERVICE_STATE;
-  MongoDB: NET_DB_SERVICE_STATE;
+  /**
+   * Статус службы разрешение имён DNS (OK - в норме, ERR_NO_RESPONSE - нет ответа, ERR_BAD_RESPONSE - некорректный ответ, ERR_MISSING_RECORD - нет записи, ERR_WRONG_RECORD - ошибочная запись, ERR_BAD_RESOLVER - ошибка резолвера, ERR_LOCAL_RESOLVE - ошибка локального разрешения, ERR_EXTERNAL_RESOLVE - ошибка внешнего разрешения, UNKNOWN - нет данных)
+   */
+  DNS: "OK" | "ERR_NO_RESPONSE" | "ERR_BAD_RESPONSE" | "UNKNOWN";
+  /**
+   * Статус брокера MQTT (OK - доступен и работает, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_PUBSUB - ошибка Pub/Sub, ERR_LATENCY - высокая задержка, ERR_HUB_LOW/MID/HI - ошибки хабов, ERR_RECONNECTS - частые переподключения, WARN_STALE - устаревшие данные, ERR_INVALID - невалидные данные, UNKNOWN - нет данных)
+   */
+  MQTT: "OK" | "ERR_TCP" | "ERR_AUTH" | "ERR_PUBSUB" | "ERR_LATENCY" | "UNKNOWN";
+  /**
+   * Статус базы данных Redis/MongoDB (OK - доступна и выполняет команды, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_COMMAND - ошибка выполнения команд, WARN_LATENCY - высокая задержка, WARN_MEMORY - лимит памяти, ERR_REPLICA - ошибка реплики, WARN_STORAGE - лимит диска, UNKNOWN - нет данных)
+   */
+  Redis: "OK" | "ERR_TCP" | "ERR_AUTH" | "ERR_COMMAND" | "WARN_LATENCY" | "WARN_MEMORY" | "UNKNOWN";
+  /**
+   * Статус базы данных Redis/MongoDB (OK - доступна и выполняет команды, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_COMMAND - ошибка выполнения команд, WARN_LATENCY - высокая задержка, WARN_MEMORY - лимит памяти, ERR_REPLICA - ошибка реплики, WARN_STORAGE - лимит диска, UNKNOWN - нет данных)
+   */
+  MongoDB: "OK" | "ERR_TCP" | "ERR_AUTH" | "ERR_COMMAND" | "ERR_REPLICA" | "WARN_STORAGE" | "UNKNOWN";
   NodeRED: NetServiceNodeRedState;
 }
 /**
  * Состояния службы времени NTP
  */
 export interface NetServiceNtpState {
-  Status: NET_NTP_STATE;
-  HubLow: NET_NTP_STATE;
-  HubMid: NET_NTP_STATE;
-  HubHigh: NET_NTP_STATE;
-  Cameras: NET_NTP_STATE;
+  /**
+   * Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)
+   */
+  Status: "OK" | "ERR_NO_RESPONSE" | "ERR_BAD_TIME" | "ERR_STRATUM" | "UNKNOWN";
+  /**
+   * Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)
+   */
+  HubLow: "SYNC" | "UNSYNC" | "ERR_OFFSET" | "ERR_NO_SERVER" | "UNKNOWN";
+  /**
+   * Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)
+   */
+  HubMid: "SYNC" | "UNSYNC" | "ERR_OFFSET" | "ERR_NO_SERVER" | "UNKNOWN";
+  /**
+   * Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)
+   */
+  HubHigh: "SYNC" | "UNSYNC" | "ERR_OFFSET" | "ERR_NO_SERVER" | "UNKNOWN";
+  /**
+   * Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)
+   */
+  Cameras: "SYNC" | "WARN_OFFSET" | "UNSYNC" | "UNKNOWN";
 }
 /**
  * Состояния службы Node-RED на хабах
  */
 export interface NetServiceNodeRedState {
-  HubLow: NET_NODERED_STATE;
-  HubMid: NET_NODERED_STATE;
-  HubHigh: NET_NODERED_STATE;
+  /**
+   * Статус Node-RED (OK - доступен и потоки работают, ERR_HTTP - API недоступен, ERR_FLOWS - ошибка потоков, ERR_MQTT - нет подключения к MQTT, ERR_DEPLOY - ошибка деплоя, UNKNOWN - нет данных)
+   */
+  HubLow: "OK" | "ERR_HTTP" | "ERR_FLOWS" | "ERR_MQTT" | "ERR_DEPLOY" | "UNKNOWN";
+  /**
+   * Статус Node-RED (OK - доступен и потоки работают, ERR_HTTP - API недоступен, ERR_FLOWS - ошибка потоков, ERR_MQTT - нет подключения к MQTT, ERR_DEPLOY - ошибка деплоя, UNKNOWN - нет данных)
+   */
+  HubMid: "OK" | "ERR_HTTP" | "ERR_FLOWS" | "ERR_MQTT" | "ERR_DEPLOY" | "UNKNOWN";
+  /**
+   * Статус Node-RED (OK - доступен и потоки работают, ERR_HTTP - API недоступен, ERR_FLOWS - ошибка потоков, ERR_MQTT - нет подключения к MQTT, ERR_DEPLOY - ошибка деплоя, UNKNOWN - нет данных)
+   */
+  HubHigh: "OK" | "ERR_HTTP" | "ERR_FLOWS" | "ERR_MQTT" | "ERR_DEPLOY" | "UNKNOWN";
 }
 /**
  * Состояние централизованного логирования Graylog
  */
 export interface NetLoggingState {
-  Graylog: NET_GRAYLOG_STATE;
-}
-
-/**
- * Флаги действия аппарата в целом (IDLE - ожидание команды ВУ, COMMAND - выполнение команды выдачи, BLOCKED - выполнение команд ВУ заблокировано)
- */
-export enum GLOBAL_ACTION {
-  IDLE = "IDLE",
-  COMMAND = "COMMAND",
-  BLOCKED = "BLOCKED"
-}
-/**
- * Глобальный статус работоспособности аппарата (OK - штатный режим, WARNING - режим частичной работоспособности, ERROR - нештатный режим)
- */
-export enum MACHINE_STATUS {
-  OK = "OK",
-  WARNING = "WARNING",
-  ERROR = "ERROR"
-}
-/**
- * Глобальные режимы работы аппарата (RUNNING - штатный режим, SERVICE - техническое обслуживание, DEPLOY - обновление прошивки, RESTART - режим перезапуска, STOP - режим останова)
- */
-export enum GLOBAL_MACHINE_STATE {
-  RUNNING = "RUNNING",
-  SERVICE = "SERVICE",
-  DEPLOY = "DEPLOY",
-  RESTART = "RESTART",
-  STOP = "STOP"
-}
-/**
- * Статус измерений (OK - значение в норме, ERR_HIGH - значение повышено, ERR_LOW - значение понижено)
- */
-export enum MEAS_STATE {
-  OK = "OK",
-  ERR_HIGH = "ERR_HIGH",
-  ERR_LOW = "ERR_LOW"
-}
-/**
- * Общее состояние моторесурса аппарата (OK - в допуске, WARNING - требуется обслуживание, ERROR - моторесурс исчерпан)
- */
-export enum RESOURCE_STATE {
-  OK = "OK",
-  WARNING = "WARNING",
-  ERROR = "ERROR"
-}
-/**
- * Статус тока шины или источника питания (OK - в норме, ERR_HIGH - повышенный ток)
- */
-export enum BUS_CURRENT_STATE {
-  OK = "OK",
-  ERR_HIGH = "ERR_HIGH"
-}
-/**
- * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
- */
-export enum AVAILABLE_STATE {
-  YES = "YES",
-  NO = "NO"
-}
-/**
- * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
- */
-export enum AVAILABLE_STATE1 {
-  YES = "YES",
-  NO = "NO"
-}
-/**
- * Состояние сервисной двери секции (CLOSED - закрыта, OPEN - открыта)
- */
-export enum DOOR_STATE {
-  CLOSED = "CLOSED",
-  OPEN = "OPEN"
-}
-/**
- * Действие секции (IDLE - секция простаивает, DISPENSE - секция занимается выдачей ТМЦ, LOADING - в секцию загружают ТМЦ)
- */
-export enum SECTION_ACTION {
-  IDLE = "IDLE",
-  DISPENSE = "DISPENSE",
-  LOADING = "LOADING"
-}
-/**
- * Статус секции (OK - штатно, ERROR - секция работает с ошибками, BLOCKED - секция недоступна, а также IDLE/DISPENSE/DELIVERY/LOADING для обратной совместимости)
- */
-export enum SECTION_STATUS {
-  OK = "OK",
-  ERROR = "ERROR",
-  BLOCKED = "BLOCKED",
-  IDLE = "IDLE",
-  DISPENSE = "DISPENSE",
-  DELIVERY = "DELIVERY",
-  LOADING = "LOADING"
-}
-/**
- * Состояние строки или столбца секции (OK - в норме, BLOCKED - заблокирован)
- */
-export enum LINE_STATE {
-  OK = "OK",
-  BLOCKED = "BLOCKED"
-}
-/**
- * Флаги состояния ячейки (OK - штатно, OVERLOAD_I - повышенный ток, OVERLOAD_V - повышенное напряжение, BLOCKED - заблокирована, ERROR - ошибка, SERVICE - обслуживание, ERR_TAMPER - ошибка тампера, ERR_TAMPER_BAD_POS - некорректная позиция, ACTUATOR_SHORT_CIRCUIT - КЗ актуатора, ACTUATOR_NO_POWER - нет питания, ERR_MECHANICAL - механическая поломка)
- */
-export enum CELL_STATE {
-  OK = "OK",
-  OVERLOAD_I = "OVERLOAD_I",
-  OVERLOAD_V = "OVERLOAD_V",
-  BLOCKED = "BLOCKED",
-  ERROR = "ERROR",
-  SERVICE = "SERVICE",
-  ERR_TAMPER = "ERR_TAMPER",
-  ERR_TAMPER_BAD_POS = "ERR_TAMPER_BAD_POS",
-  ACTUATOR_SHORT_CIRCUIT = "ACTUATOR_SHORT_CIRCUIT",
-  ACTUATOR_NO_POWER = "ACTUATOR_NO_POWER",
-  ERR_MECHANICAL = "ERR_MECHANICAL"
-}
-/**
- * Флаги состояния действия ячейки (IDLE - закрыта/в ждущем режиме, ACTION - отрабатывает команду выдачи, OPEN - открыта, NOT_CLOSED - открыта слишком долго)
- */
-export enum CELL_ACTION {
-  IDLE = "IDLE",
-  ACTION = "ACTION",
-  OPEN = "OPEN",
-  NOT_CLOSED = "NOT_CLOSED"
-}
-/**
- * Состояние модуля ввода-вывода (OK - в норме, ERR_NO_LINK - потеряно соединение с IO модулем)
- */
-export enum IO_STATE {
-  OK = "OK",
-  ERR_NO_LINK = "ERR_NO_LINK"
-}
-/**
- * Состояние порта модуля ввода-вывода (OK - в норме, ERROR - порт повреждён)
- */
-export enum IO_PORT_STATE {
-  OK = "OK",
-  ERROR = "ERROR"
-}
-/**
- * Флаги состояния лифта (OK - в норме, OVERLOAD - перегрузка, BLOCKED - недоступен, SHORT_CIRCUIT - короткое замыкание, NO_POWER - отсутствует питание, ERR_TAMPER - тампер вышел из строя, ERR_LEVEL - неисправен датчик уровня, ERR_MECHANICAL - механическая поломка)
- */
-export enum LIFT_STATE {
-  OK = "OK",
-  OVERLOAD = "OVERLOAD",
-  BLOCKED = "BLOCKED",
-  SHORT_CIRCUIT = "SHORT_CIRCUIT",
-  NO_POWER = "NO_POWER",
-  ERR_TAMPER = "ERR_TAMPER",
-  ERR_LEVEL = "ERR_LEVEL",
-  ERR_MECHANICAL = "ERR_MECHANICAL"
-}
-/**
- * Флаги действия лифта (IDLE - неактивен, MOVING_UP - лифт движется вверх, MOVING_DOWN - лифт движется вниз)
- */
-export enum LIFT_ACTION {
-  IDLE = "IDLE",
-  MOVING_UP = "MOVING_UP",
-  MOVING_DOWN = "MOVING_DOWN"
-}
-/**
- * Флаги состояния лючка выдачи (OK - исправен, BLOCKED - люк заблокирован, ERR_MECHANICAL - механическая поломка люка)
- */
-export enum DELIVERY_BOX_STATUS {
-  OK = "OK",
-  BLOCKED = "BLOCKED",
-  ERR_MECHANICAL = "ERR_MECHANICAL"
-}
-/**
- * Флаги действия лючка выдачи (OPEN - люк открыт, CLOSED - люк закрыт)
- */
-export enum DELIVERY_BOX_ACTION {
-  OPEN = "OPEN",
-  CLOSED = "CLOSED"
-}
-/**
- * Флаги состояния ячейки спиральной секции (OK - в норме, OPENING - открывается, OVERLOAD_I - повышенный ток, OVERLOAD_V - повышенное напряжение, BLOCKED - заблокирована, ERROR - ошибка, SERVICE - обслуживание, ERR_TAMPER - ошибка тампера, ERR_TAMPER_BAD_POS - некорректная позиция, ACTUATOR_SHORT_CIRCUIT - КЗ актуатора, ACTUATOR_NO_POWER - нет питания, ERR_MECHANICAL - механическая поломка, OVERLOAD - перегрузка, TAMPER_BAD_POS_ERROR - ошибка начального положения тампера, NOT_CLOSED - ячейка открыта слишком долго)
- */
-export enum SPIRAL_CELL_STATE {
-  OK = "OK",
-  OPENING = "OPENING",
-  OVERLOAD_I = "OVERLOAD_I",
-  OVERLOAD_V = "OVERLOAD_V",
-  BLOCKED = "BLOCKED",
-  ERROR = "ERROR",
-  SERVICE = "SERVICE",
-  ERR_TAMPER = "ERR_TAMPER",
-  ERR_TAMPER_BAD_POS = "ERR_TAMPER_BAD_POS",
-  ACTUATOR_SHORT_CIRCUIT = "ACTUATOR_SHORT_CIRCUIT",
-  ACTUATOR_NO_POWER = "ACTUATOR_NO_POWER",
-  ERR_MECHANICAL = "ERR_MECHANICAL",
-  OVERLOAD = "OVERLOAD",
-  TAMPER_BAD_POS_ERROR = "TAMPER_BAD_POS_ERROR",
-  NOT_CLOSED = "NOT_CLOSED"
-}
-/**
- * Флаги состояния лючка выдачи (OPENED - люк открыт, CLOSED - люк закрыт, ERR_MECHANICAL - механическая поломка)
- */
-export enum DELIVERY_BOX_STATE {
-  OPENED = "OPENED",
-  CLOSED = "CLOSED",
-  ERR_MECHANICAL = "ERR_MECHANICAL"
-}
-/**
- * Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)
- */
-export enum NET_SUMMARY_STATE {
-  READY = "READY",
-  OK = "OK",
-  DEGRADED = "DEGRADED",
-  FAIL = "FAIL",
-  OFFLINE = "OFFLINE",
-  UNKNOWN = "UNKNOWN"
-}
-/**
- * Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)
- */
-export enum NET_DEVICE_STATE {
-  ONLINE = "ONLINE",
-  OFFLINE = "OFFLINE",
-  ERR_API = "ERR_API",
-  ERR_CONFIG = "ERR_CONFIG",
-  ERR_MANAGEMENT = "ERR_MANAGEMENT",
-  ERR_NO_LINK = "ERR_NO_LINK",
-  ERR_NO_IP = "ERR_NO_IP",
-  ERR_SERVICE_ACCESS = "ERR_SERVICE_ACCESS",
-  ERR_NO_POE = "ERR_NO_POE",
-  ERR_AUTH = "ERR_AUTH",
-  UNKNOWN = "UNKNOWN"
-}
-/**
- * Статус физического сетевого линка (UP - поднят, DOWN - отсутствует, ERR_SPEED - несоответствие скорости, ERR_ERRORS - ошибки на порту/CRC, UNKNOWN - нет данных)
- */
-export enum NET_LINK_STATE {
-  UP = "UP",
-  DOWN = "DOWN",
-  ERR_SPEED = "ERR_SPEED",
-  ERR_ERRORS = "ERR_ERRORS",
-  UNKNOWN = "UNKNOWN"
-}
-/**
- * Статус PoE питания (OK - в норме, OFF - отключен, WARN_BUDGET - порог бюджета, ERR_BUDGET - превышение бюджета, ERR_MANAGEMENT - ошибка управления, ERR_POWER_LOW - пониженное потребление, ERR_POWER_HIGH - повышенное потребление, ERR_PORT - ошибка порта, UNKNOWN - нет данных)
- */
-export enum NET_POE_STATE {
-  OK = "OK",
-  OFF = "OFF",
-  WARN_BUDGET = "WARN_BUDGET",
-  ERR_BUDGET = "ERR_BUDGET",
-  ERR_MANAGEMENT = "ERR_MANAGEMENT",
-  ERR_POWER_LOW = "ERR_POWER_LOW",
-  ERR_POWER_HIGH = "ERR_POWER_HIGH",
-  ERR_PORT = "ERR_PORT",
-  UNKNOWN = "UNKNOWN"
-}
-/**
- * Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)
- */
-export enum NET_CAMERA_SERVICE_STATE {
-  OK = "OK",
-  ERR_CONNECT = "ERR_CONNECT",
-  ERR_AUTH = "ERR_AUTH",
-  ERR_TIMEOUT = "ERR_TIMEOUT",
-  ERR_NO_STREAM = "ERR_NO_STREAM",
-  UNKNOWN = "UNKNOWN"
-}
-/**
- * Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)
- */
-export enum NET_NTP_STATE {
-  OK = "OK",
-  SYNC = "SYNC",
-  UNSYNC = "UNSYNC",
-  ERR_NO_RESPONSE = "ERR_NO_RESPONSE",
-  ERR_BAD_TIME = "ERR_BAD_TIME",
-  ERR_STRATUM = "ERR_STRATUM",
-  ERR_OFFSET = "ERR_OFFSET",
-  ERR_NO_SERVER = "ERR_NO_SERVER",
-  WARN_OFFSET = "WARN_OFFSET",
-  UNKNOWN = "UNKNOWN"
-}
-/**
- * Статус службы разрешение имён DNS (OK - в норме, ERR_NO_RESPONSE - нет ответа, ERR_BAD_RESPONSE - некорректный ответ, ERR_MISSING_RECORD - нет записи, ERR_WRONG_RECORD - ошибочная запись, ERR_BAD_RESOLVER - ошибка резолвера, ERR_LOCAL_RESOLVE - ошибка локального разрешения, ERR_EXTERNAL_RESOLVE - ошибка внешнего разрешения, UNKNOWN - нет данных)
- */
-export enum NET_DNS_STATE {
-  OK = "OK",
-  ERR_NO_RESPONSE = "ERR_NO_RESPONSE",
-  ERR_BAD_RESPONSE = "ERR_BAD_RESPONSE",
-  ERR_MISSING_RECORD = "ERR_MISSING_RECORD",
-  ERR_WRONG_RECORD = "ERR_WRONG_RECORD",
-  ERR_BAD_RESOLVER = "ERR_BAD_RESOLVER",
-  ERR_LOCAL_RESOLVE = "ERR_LOCAL_RESOLVE",
-  ERR_EXTERNAL_RESOLVE = "ERR_EXTERNAL_RESOLVE",
-  UNKNOWN = "UNKNOWN"
-}
-/**
- * Статус брокера MQTT (OK - доступен и работает, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_PUBSUB - ошибка Pub/Sub, ERR_LATENCY - высокая задержка, ERR_HUB_LOW/MID/HI - ошибки хабов, ERR_RECONNECTS - частые переподключения, WARN_STALE - устаревшие данные, ERR_INVALID - невалидные данные, UNKNOWN - нет данных)
- */
-export enum NET_MQTT_STATE {
-  OK = "OK",
-  ERR_TCP = "ERR_TCP",
-  ERR_AUTH = "ERR_AUTH",
-  ERR_PUBSUB = "ERR_PUBSUB",
-  ERR_LATENCY = "ERR_LATENCY",
-  ERR_HUB_LOW = "ERR_HUB_LOW",
-  ERR_HUB_MID = "ERR_HUB_MID",
-  ERR_HUB_HI = "ERR_HUB_HI",
-  ERR_RECONNECTS = "ERR_RECONNECTS",
-  WARN_STALE = "WARN_STALE",
-  ERR_INVALID = "ERR_INVALID",
-  UNKNOWN = "UNKNOWN"
-}
-/**
- * Статус базы данных Redis/MongoDB (OK - доступна и выполняет команды, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_COMMAND - ошибка выполнения команд, WARN_LATENCY - высокая задержка, WARN_MEMORY - лимит памяти, ERR_REPLICA - ошибка реплики, WARN_STORAGE - лимит диска, UNKNOWN - нет данных)
- */
-export enum NET_DB_SERVICE_STATE {
-  OK = "OK",
-  ERR_TCP = "ERR_TCP",
-  ERR_AUTH = "ERR_AUTH",
-  ERR_COMMAND = "ERR_COMMAND",
-  WARN_LATENCY = "WARN_LATENCY",
-  WARN_MEMORY = "WARN_MEMORY",
-  ERR_REPLICA = "ERR_REPLICA",
-  WARN_STORAGE = "WARN_STORAGE",
-  UNKNOWN = "UNKNOWN"
-}
-/**
- * Статус Node-RED (OK - доступен и потоки работают, ERR_HTTP - API недоступен, ERR_FLOWS - ошибка потоков, ERR_MQTT - нет подключения к MQTT, ERR_DEPLOY - ошибка деплоя, UNKNOWN - нет данных)
- */
-export enum NET_NODERED_STATE {
-  OK = "OK",
-  ERR_HTTP = "ERR_HTTP",
-  ERR_FLOWS = "ERR_FLOWS",
-  ERR_MQTT = "ERR_MQTT",
-  ERR_DEPLOY = "ERR_DEPLOY",
-  UNKNOWN = "UNKNOWN"
-}
-/**
- * Статус службы логирования Graylog (OK - доступен и пишет логи, ERR_HTTP - API недоступен, ERR_INPUTS - остановлены inputs, ERR_INDEXER - ошибка индексатора, WARN_QUEUE - растёт очередь, ERR_HUB_LOW/MID/HI - ошибки отправки хабов, ERR_ROUTER - ошибка роутера, ERR_SW_POE - ошибка коммутатора, DELAYED - задержка доставки, UNKNOWN - нет данных)
- */
-export enum NET_GRAYLOG_STATE {
-  OK = "OK",
-  ERR_HTTP = "ERR_HTTP",
-  ERR_INPUTS = "ERR_INPUTS",
-  ERR_INDEXER = "ERR_INDEXER",
-  WARN_QUEUE = "WARN_QUEUE",
-  ERR_HUB_LOW = "ERR_HUB_LOW",
-  ERR_HUB_MID = "ERR_HUB_MID",
-  ERR_HUB_HI = "ERR_HUB_HI",
-  ERR_ROUTER = "ERR_ROUTER",
-  ERR_SW_POE = "ERR_SW_POE",
-  DELAYED = "DELAYED",
-  UNKNOWN = "UNKNOWN"
+  /**
+   * Статус службы логирования Graylog (OK - доступен и пишет логи, ERR_HTTP - API недоступен, ERR_INPUTS - остановлены inputs, ERR_INDEXER - ошибка индексатора, WARN_QUEUE - растёт очередь, ERR_HUB_LOW/MID/HI - ошибки отправки хабов, ERR_ROUTER - ошибка роутера, ERR_SW_POE - ошибка коммутатора, DELAYED - задержка доставки, UNKNOWN - нет данных)
+   */
+  Graylog: "OK" | "ERR_HTTP" | "ERR_INPUTS" | "ERR_INDEXER" | "WARN_QUEUE" | "UNKNOWN";
 }

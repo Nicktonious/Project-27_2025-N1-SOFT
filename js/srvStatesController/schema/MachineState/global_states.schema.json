@@ -397,9 +397,7 @@
               "type": "string",
               "enum": [
                 "READY",
-                "OK",
                 "DEGRADED",
-                "FAIL",
                 "OFFLINE",
                 "UNKNOWN"
               ],
@@ -408,11 +406,9 @@
             "LAN": {
               "type": "string",
               "enum": [
-                "READY",
                 "OK",
                 "DEGRADED",
                 "FAIL",
-                "OFFLINE",
                 "UNKNOWN"
               ],
               "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
@@ -420,11 +416,9 @@
             "WAN": {
               "type": "string",
               "enum": [
-                "READY",
                 "OK",
                 "DEGRADED",
                 "FAIL",
-                "OFFLINE",
                 "UNKNOWN"
               ],
               "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
@@ -433,10 +427,8 @@
               "type": "string",
               "enum": [
                 "READY",
-                "OK",
                 "DEGRADED",
                 "FAIL",
-                "OFFLINE",
                 "UNKNOWN"
               ],
               "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
@@ -445,10 +437,8 @@
               "type": "string",
               "enum": [
                 "READY",
-                "OK",
                 "DEGRADED",
                 "FAIL",
-                "OFFLINE",
                 "UNKNOWN"
               ],
               "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
@@ -457,10 +447,8 @@
               "type": "string",
               "enum": [
                 "READY",
-                "OK",
                 "DEGRADED",
                 "FAIL",
-                "OFFLINE",
                 "UNKNOWN"
               ],
               "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
@@ -469,10 +457,8 @@
               "type": "string",
               "enum": [
                 "READY",
-                "OK",
                 "DEGRADED",
                 "FAIL",
-                "OFFLINE",
                 "UNKNOWN"
               ],
               "description": "Агрегированный статус сетевых сервисов и узлов (READY - готов, OK - в норме, DEGRADED - частичная деградация, FAIL - сбой, OFFLINE - отключено, UNKNOWN - нет данных)"
@@ -500,12 +486,6 @@
                 "OFFLINE",
                 "ERR_API",
                 "ERR_CONFIG",
-                "ERR_MANAGEMENT",
-                "ERR_NO_LINK",
-                "ERR_NO_IP",
-                "ERR_SERVICE_ACCESS",
-                "ERR_NO_POE",
-                "ERR_AUTH",
                 "UNKNOWN"
               ],
               "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
@@ -515,14 +495,8 @@
               "enum": [
                 "ONLINE",
                 "OFFLINE",
-                "ERR_API",
-                "ERR_CONFIG",
                 "ERR_MANAGEMENT",
-                "ERR_NO_LINK",
-                "ERR_NO_IP",
-                "ERR_SERVICE_ACCESS",
-                "ERR_NO_POE",
-                "ERR_AUTH",
+                "ERR_CONFIG",
                 "UNKNOWN"
               ],
               "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
@@ -532,14 +506,9 @@
               "enum": [
                 "ONLINE",
                 "OFFLINE",
-                "ERR_API",
-                "ERR_CONFIG",
-                "ERR_MANAGEMENT",
                 "ERR_NO_LINK",
                 "ERR_NO_IP",
                 "ERR_SERVICE_ACCESS",
-                "ERR_NO_POE",
-                "ERR_AUTH",
                 "UNKNOWN"
               ],
               "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
@@ -549,14 +518,9 @@
               "enum": [
                 "ONLINE",
                 "OFFLINE",
-                "ERR_API",
-                "ERR_CONFIG",
-                "ERR_MANAGEMENT",
                 "ERR_NO_LINK",
                 "ERR_NO_IP",
                 "ERR_SERVICE_ACCESS",
-                "ERR_NO_POE",
-                "ERR_AUTH",
                 "UNKNOWN"
               ],
               "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
@@ -566,14 +530,9 @@
               "enum": [
                 "ONLINE",
                 "OFFLINE",
-                "ERR_API",
-                "ERR_CONFIG",
-                "ERR_MANAGEMENT",
                 "ERR_NO_LINK",
                 "ERR_NO_IP",
                 "ERR_SERVICE_ACCESS",
-                "ERR_NO_POE",
-                "ERR_AUTH",
                 "UNKNOWN"
               ],
               "description": "Статус сетевого устройства (ONLINE - доступен, OFFLINE - недоступен, ERR_API - ошибка API, ERR_CONFIG - ошибка конфигурации, ERR_MANAGEMENT - нет доступа к управлению, ERR_NO_LINK - потерян линк, ERR_NO_IP - нет IP, ERR_SERVICE_ACCESS - нет доступа к сервисам, ERR_NO_POE - нет PoE питания, ERR_AUTH - ошибка авторизации, UNKNOWN - нет данных)"
@@ -583,12 +542,7 @@
               "enum": [
                 "ONLINE",
                 "OFFLINE",
-                "ERR_API",
-                "ERR_CONFIG",
-                "ERR_MANAGEMENT",
                 "ERR_NO_LINK",
-                "ERR_NO_IP",
-                "ERR_SERVICE_ACCESS",
                 "ERR_NO_POE",
                 "ERR_AUTH",
                 "UNKNOWN"
@@ -600,12 +554,7 @@
               "enum": [
                 "ONLINE",
                 "OFFLINE",
-                "ERR_API",
-                "ERR_CONFIG",
-                "ERR_MANAGEMENT",
                 "ERR_NO_LINK",
-                "ERR_NO_IP",
-                "ERR_SERVICE_ACCESS",
                 "ERR_NO_POE",
                 "ERR_AUTH",
                 "UNKNOWN"
@@ -713,13 +662,9 @@
               "type": "string",
               "enum": [
                 "OK",
-                "OFF",
                 "WARN_BUDGET",
                 "ERR_BUDGET",
                 "ERR_MANAGEMENT",
-                "ERR_POWER_LOW",
-                "ERR_POWER_HIGH",
-                "ERR_PORT",
                 "UNKNOWN"
               ],
               "description": "Статус PoE питания (OK - в норме, OFF - отключен, WARN_BUDGET - порог бюджета, ERR_BUDGET - превышение бюджета, ERR_MANAGEMENT - ошибка управления, ERR_POWER_LOW - пониженное потребление, ERR_POWER_HIGH - повышенное потребление, ERR_PORT - ошибка порта, UNKNOWN - нет данных)"
@@ -729,9 +674,6 @@
               "enum": [
                 "OK",
                 "OFF",
-                "WARN_BUDGET",
-                "ERR_BUDGET",
-                "ERR_MANAGEMENT",
                 "ERR_POWER_LOW",
                 "ERR_POWER_HIGH",
                 "ERR_PORT",
@@ -744,9 +686,6 @@
               "enum": [
                 "OK",
                 "OFF",
-                "WARN_BUDGET",
-                "ERR_BUDGET",
-                "ERR_MANAGEMENT",
                 "ERR_POWER_LOW",
                 "ERR_POWER_HIGH",
                 "ERR_PORT",
@@ -773,7 +712,6 @@
                 "ERR_CONNECT",
                 "ERR_AUTH",
                 "ERR_TIMEOUT",
-                "ERR_NO_STREAM",
                 "UNKNOWN"
               ],
               "description": "Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)"
@@ -785,7 +723,6 @@
                 "ERR_CONNECT",
                 "ERR_AUTH",
                 "ERR_TIMEOUT",
-                "ERR_NO_STREAM",
                 "UNKNOWN"
               ],
               "description": "Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)"
@@ -796,8 +733,8 @@
                 "OK",
                 "ERR_CONNECT",
                 "ERR_AUTH",
-                "ERR_TIMEOUT",
                 "ERR_NO_STREAM",
+                "ERR_TIMEOUT",
                 "UNKNOWN"
               ],
               "description": "Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)"
@@ -808,8 +745,8 @@
                 "OK",
                 "ERR_CONNECT",
                 "ERR_AUTH",
-                "ERR_TIMEOUT",
                 "ERR_NO_STREAM",
+                "ERR_TIMEOUT",
                 "UNKNOWN"
               ],
               "description": "Статус сервиса IP-камеры (OK - отвечает, ERR_CONNECT - ошибка подключения, ERR_AUTH - ошибка авторизации, ERR_TIMEOUT - таймаут ответа, ERR_NO_STREAM - нет видеопотока, UNKNOWN - нет данных)"
@@ -837,14 +774,9 @@
                   "type": "string",
                   "enum": [
                     "OK",
-                    "SYNC",
-                    "UNSYNC",
                     "ERR_NO_RESPONSE",
                     "ERR_BAD_TIME",
                     "ERR_STRATUM",
-                    "ERR_OFFSET",
-                    "ERR_NO_SERVER",
-                    "WARN_OFFSET",
                     "UNKNOWN"
                   ],
                   "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)"
@@ -852,15 +784,10 @@
                 "HubLow": {
                   "type": "string",
                   "enum": [
-                    "OK",
                     "SYNC",
                     "UNSYNC",
-                    "ERR_NO_RESPONSE",
-                    "ERR_BAD_TIME",
-                    "ERR_STRATUM",
                     "ERR_OFFSET",
                     "ERR_NO_SERVER",
-                    "WARN_OFFSET",
                     "UNKNOWN"
                   ],
                   "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)"
@@ -868,15 +795,10 @@
                 "HubMid": {
                   "type": "string",
                   "enum": [
-                    "OK",
                     "SYNC",
                     "UNSYNC",
-                    "ERR_NO_RESPONSE",
-                    "ERR_BAD_TIME",
-                    "ERR_STRATUM",
                     "ERR_OFFSET",
                     "ERR_NO_SERVER",
-                    "WARN_OFFSET",
                     "UNKNOWN"
                   ],
                   "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)"
@@ -884,15 +806,10 @@
                 "HubHigh": {
                   "type": "string",
                   "enum": [
-                    "OK",
                     "SYNC",
                     "UNSYNC",
-                    "ERR_NO_RESPONSE",
-                    "ERR_BAD_TIME",
-                    "ERR_STRATUM",
                     "ERR_OFFSET",
                     "ERR_NO_SERVER",
-                    "WARN_OFFSET",
                     "UNKNOWN"
                   ],
                   "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)"
@@ -900,15 +817,9 @@
                 "Cameras": {
                   "type": "string",
                   "enum": [
-                    "OK",
                     "SYNC",
-                    "UNSYNC",
-                    "ERR_NO_RESPONSE",
-                    "ERR_BAD_TIME",
-                    "ERR_STRATUM",
-                    "ERR_OFFSET",
-                    "ERR_NO_SERVER",
                     "WARN_OFFSET",
+                    "UNSYNC",
                     "UNKNOWN"
                   ],
                   "description": "Статус синхронизации времени NTP (OK - отвечает, SYNC - синхронизирован, UNSYNC - рассинхронизирован, ERR_NO_RESPONSE - нет ответа, ERR_BAD_TIME - некорректное время, ERR_STRATUM - неверный stratum, ERR_OFFSET - смещение времени, ERR_NO_SERVER - нет сервера, WARN_OFFSET - предупреждение по смещению, UNKNOWN - нет данных)"
@@ -929,11 +840,6 @@
                 "OK",
                 "ERR_NO_RESPONSE",
                 "ERR_BAD_RESPONSE",
-                "ERR_MISSING_RECORD",
-                "ERR_WRONG_RECORD",
-                "ERR_BAD_RESOLVER",
-                "ERR_LOCAL_RESOLVE",
-                "ERR_EXTERNAL_RESOLVE",
                 "UNKNOWN"
               ],
               "description": "Статус службы разрешение имён DNS (OK - в норме, ERR_NO_RESPONSE - нет ответа, ERR_BAD_RESPONSE - некорректный ответ, ERR_MISSING_RECORD - нет записи, ERR_WRONG_RECORD - ошибочная запись, ERR_BAD_RESOLVER - ошибка резолвера, ERR_LOCAL_RESOLVE - ошибка локального разрешения, ERR_EXTERNAL_RESOLVE - ошибка внешнего разрешения, UNKNOWN - нет данных)"
@@ -946,12 +852,6 @@
                 "ERR_AUTH",
                 "ERR_PUBSUB",
                 "ERR_LATENCY",
-                "ERR_HUB_LOW",
-                "ERR_HUB_MID",
-                "ERR_HUB_HI",
-                "ERR_RECONNECTS",
-                "WARN_STALE",
-                "ERR_INVALID",
                 "UNKNOWN"
               ],
               "description": "Статус брокера MQTT (OK - доступен и работает, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_PUBSUB - ошибка Pub/Sub, ERR_LATENCY - высокая задержка, ERR_HUB_LOW/MID/HI - ошибки хабов, ERR_RECONNECTS - частые переподключения, WARN_STALE - устаревшие данные, ERR_INVALID - невалидные данные, UNKNOWN - нет данных)"
@@ -965,8 +865,6 @@
                 "ERR_COMMAND",
                 "WARN_LATENCY",
                 "WARN_MEMORY",
-                "ERR_REPLICA",
-                "WARN_STORAGE",
                 "UNKNOWN"
               ],
               "description": "Статус базы данных Redis/MongoDB (OK - доступна и выполняет команды, ERR_TCP - нет TCP подключения, ERR_AUTH - ошибка авторизации, ERR_COMMAND - ошибка выполнения команд, WARN_LATENCY - высокая задержка, WARN_MEMORY - лимит памяти, ERR_REPLICA - ошибка реплики, WARN_STORAGE - лимит диска, UNKNOWN - нет данных)"
@@ -978,8 +876,6 @@
                 "ERR_TCP",
                 "ERR_AUTH",
                 "ERR_COMMAND",
-                "WARN_LATENCY",
-                "WARN_MEMORY",
                 "ERR_REPLICA",
                 "WARN_STORAGE",
                 "UNKNOWN"
@@ -1059,12 +955,6 @@
                 "ERR_INPUTS",
                 "ERR_INDEXER",
                 "WARN_QUEUE",
-                "ERR_HUB_LOW",
-                "ERR_HUB_MID",
-                "ERR_HUB_HI",
-                "ERR_ROUTER",
-                "ERR_SW_POE",
-                "DELAYED",
                 "UNKNOWN"
               ],
               "description": "Статус службы логирования Graylog (OK - доступен и пишет логи, ERR_HTTP - API недоступен, ERR_INPUTS - остановлены inputs, ERR_INDEXER - ошибка индексатора, WARN_QUEUE - растёт очередь, ERR_HUB_LOW/MID/HI - ошибки отправки хабов, ERR_ROUTER - ошибка роутера, ERR_SW_POE - ошибка коммутатора, DELAYED - задержка доставки, UNKNOWN - нет данных)"

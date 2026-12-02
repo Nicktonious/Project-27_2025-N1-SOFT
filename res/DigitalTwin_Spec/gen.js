@@ -22,11 +22,11 @@ for (let i = 0; i < args.length; i++) {
     }
 }
 
-// Динамическое обнаружение глав из директории Chapters с естественной числовой сортировкой
+// Динамическое обнаружение глав из директории Chapters (только файлы с числовым префиксом вида NN__)
 const chaptersDir = path.join(__dirname, 'Chapters');
 const chapterFiles = fs.existsSync(chaptersDir)
     ? fs.readdirSync(chaptersDir)
-        .filter(f => f.endsWith('.md'))
+        .filter(f => /^\d+__.*\.md$/.test(f))
         .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
         .map(f => path.join('Chapters', f))
     : [];
@@ -117,6 +117,8 @@ function updateIndexToc() {
 // Формирование аргументов Pandoc
 const pandocArgs = [
     ...inputFiles,
+    '--toc',
+    '--toc-depth=3',
     '--pdf-engine=weasyprint',
     '--css=style.css',
     '--metadata', 'title=Спецификация структуры цифрового двойника на MQTT',

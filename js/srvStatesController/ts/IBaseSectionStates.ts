@@ -13,18 +13,30 @@ export interface BaseSectionState {
    * Наименование секции (например, 'spiral', 'postomat')
    */
   Name?: string;
-  IsAvailable?: AVAILABLE_STATE;
-  Door?: DOOR_STATE;
-  Action: SECTION_ACTION;
-  Status: SECTION_STATUS;
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  IsAvailable?: "YES" | "NO";
+  /**
+   * Состояние сервисной двери секции (CLOSED - закрыта, OPEN - открыта)
+   */
+  Door?: "CLOSED" | "OPEN";
+  /**
+   * Действие секции (IDLE - секция простаивает, DISPENSE - секция занимается выдачей ТМЦ, LOADING - в секцию загружают ТМЦ)
+   */
+  Action: "IDLE" | "DISPENSE" | "LOADING";
+  /**
+   * Статус секции (OK - штатно, ERROR - секция работает с ошибками, BLOCKED - секция недоступна, а также IDLE/DISPENSE/DELIVERY/LOADING для обратной совместимости)
+   */
+  Status: "OK" | "ERROR" | "BLOCKED" | "IDLE" | "DISPENSE" | "DELIVERY" | "LOADING";
   /**
    * Массив состояний строк (полок) секции
    */
-  Rows: LINE_STATE[];
+  Rows: ("OK" | "BLOCKED")[];
   /**
    * Массив состояний столбцов секции
    */
-  Cols: LINE_STATE[];
+  Cols: ("OK" | "BLOCKED")[];
   /**
    * Массив состояний ячеек секции
    */
@@ -41,103 +53,48 @@ export interface BaseSectionState {
  * Объект состояния ячейки секции (Status, Action, Resource)
  */
 export interface TYPE_CELL {
-  Status: CELL_STATE;
-  Action: CELL_ACTION;
-  Resource: AVAILABLE_STATE;
+  /**
+   * Флаги состояния ячейки (OK - штатно, OVERLOAD_I - повышенный ток, OVERLOAD_V - повышенное напряжение, BLOCKED - заблокирована, ERROR - ошибка, SERVICE - обслуживание, ERR_TAMPER - ошибка тампера, ERR_TAMPER_BAD_POS - некорректная позиция, ACTUATOR_SHORT_CIRCUIT - КЗ актуатора, ACTUATOR_NO_POWER - нет питания, ERR_MECHANICAL - механическая поломка)
+   */
+  Status:
+    | "OK"
+    | "OVERLOAD_I"
+    | "OVERLOAD_V"
+    | "BLOCKED"
+    | "ERROR"
+    | "SERVICE"
+    | "ERR_TAMPER"
+    | "ERR_TAMPER_BAD_POS"
+    | "ACTUATOR_SHORT_CIRCUIT"
+    | "ACTUATOR_NO_POWER"
+    | "ERR_MECHANICAL";
+  /**
+   * Флаги состояния действия ячейки (IDLE - закрыта/в ждущем режиме, ACTION - отрабатывает команду выдачи, OPEN - открыта, NOT_CLOSED - открыта слишком долго)
+   */
+  Action: "IDLE" | "ACTION" | "OPEN" | "NOT_CLOSED";
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  Resource: "YES" | "NO";
 }
 /**
  * Объект состояния модуля ввода-вывода (IO)
  */
 export interface TYPE_IO {
-  Status: IO_STATE;
+  /**
+   * Состояние модуля ввода-вывода (OK - в норме, ERR_NO_LINK - потеряно соединение с IO модулем)
+   */
+  Status: "OK" | "ERR_NO_LINK";
   /**
    * Массив состояний цифровых выходов DO
    */
-  DO: IO_PORT_STATE[];
+  DO: ("OK" | "ERROR")[];
   /**
    * Массив состояний цифровых входов DI
    */
-  DI: IO_PORT_STATE[];
-  Resource: AVAILABLE_STATE;
-}
-
-/**
- * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
- */
-export enum AVAILABLE_STATE {
-  YES = "YES",
-  NO = "NO"
-}
-/**
- * Состояние сервисной двери секции (CLOSED - закрыта, OPEN - открыта)
- */
-export enum DOOR_STATE {
-  CLOSED = "CLOSED",
-  OPEN = "OPEN"
-}
-/**
- * Действие секции (IDLE - секция простаивает, DISPENSE - секция занимается выдачей ТМЦ, LOADING - в секцию загружают ТМЦ)
- */
-export enum SECTION_ACTION {
-  IDLE = "IDLE",
-  DISPENSE = "DISPENSE",
-  LOADING = "LOADING"
-}
-/**
- * Статус секции (OK - штатно, ERROR - секция работает с ошибками, BLOCKED - секция недоступна, а также IDLE/DISPENSE/DELIVERY/LOADING для обратной совместимости)
- */
-export enum SECTION_STATUS {
-  OK = "OK",
-  ERROR = "ERROR",
-  BLOCKED = "BLOCKED",
-  IDLE = "IDLE",
-  DISPENSE = "DISPENSE",
-  DELIVERY = "DELIVERY",
-  LOADING = "LOADING"
-}
-/**
- * Состояние строки или столбца секции (OK - в норме, BLOCKED - заблокирован)
- */
-export enum LINE_STATE {
-  OK = "OK",
-  BLOCKED = "BLOCKED"
-}
-/**
- * Флаги состояния ячейки (OK - штатно, OVERLOAD_I - повышенный ток, OVERLOAD_V - повышенное напряжение, BLOCKED - заблокирована, ERROR - ошибка, SERVICE - обслуживание, ERR_TAMPER - ошибка тампера, ERR_TAMPER_BAD_POS - некорректная позиция, ACTUATOR_SHORT_CIRCUIT - КЗ актуатора, ACTUATOR_NO_POWER - нет питания, ERR_MECHANICAL - механическая поломка)
- */
-export enum CELL_STATE {
-  OK = "OK",
-  OVERLOAD_I = "OVERLOAD_I",
-  OVERLOAD_V = "OVERLOAD_V",
-  BLOCKED = "BLOCKED",
-  ERROR = "ERROR",
-  SERVICE = "SERVICE",
-  ERR_TAMPER = "ERR_TAMPER",
-  ERR_TAMPER_BAD_POS = "ERR_TAMPER_BAD_POS",
-  ACTUATOR_SHORT_CIRCUIT = "ACTUATOR_SHORT_CIRCUIT",
-  ACTUATOR_NO_POWER = "ACTUATOR_NO_POWER",
-  ERR_MECHANICAL = "ERR_MECHANICAL"
-}
-/**
- * Флаги состояния действия ячейки (IDLE - закрыта/в ждущем режиме, ACTION - отрабатывает команду выдачи, OPEN - открыта, NOT_CLOSED - открыта слишком долго)
- */
-export enum CELL_ACTION {
-  IDLE = "IDLE",
-  ACTION = "ACTION",
-  OPEN = "OPEN",
-  NOT_CLOSED = "NOT_CLOSED"
-}
-/**
- * Состояние модуля ввода-вывода (OK - в норме, ERR_NO_LINK - потеряно соединение с IO модулем)
- */
-export enum IO_STATE {
-  OK = "OK",
-  ERR_NO_LINK = "ERR_NO_LINK"
-}
-/**
- * Состояние порта модуля ввода-вывода (OK - в норме, ERROR - порт повреждён)
- */
-export enum IO_PORT_STATE {
-  OK = "OK",
-  ERROR = "ERROR"
+  DI: ("OK" | "ERROR")[];
+  /**
+   * Флаг доступности (YES - доступно/в норме, NO - недоступно/исчерпано)
+   */
+  Resource: "YES" | "NO";
 }
