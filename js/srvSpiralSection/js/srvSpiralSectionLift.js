@@ -347,8 +347,6 @@ class ClassSpiralSectionLift extends EventEmitter2 {
 
             let index = this.#_Context.currentOrder?.unitIndex;
 
-            this._ProxyLogger.Log({ level: 'D', msg: JSON.stringify({ state: this.#_FSM.State, I_curr }) });
-
             switch (I_currState) {
                 case ELECTR_CURR_STATE.SHORT:
                     if (++this.short_count == 2) {
@@ -559,6 +557,7 @@ class ClassSpiralSectionLift extends EventEmitter2 {
         
         // step = 2;
         this.#_ProxyCh.SetValue(this.#_Channels.liftMotorCtrl, fwd ? 'UP' : 'DOWN');
+        this.#_Context.movingDir = fwd ? 1 : -1;
         // this.MotorStep(cmd, { step: 2 });
 
         let current_2;
@@ -569,7 +568,6 @@ class ClassSpiralSectionLift extends EventEmitter2 {
             elapsed += 50;
 
             current_2 = this.#_ProxyCh.GetValue(this.#_Channels.current);
-            this._ProxyLogger.Log({ level: 'D', msg: `I = ${current_2}` });
             // ток обновился
             /**
              * проверка if (current_2 >= CURRENT_RANGE.WORK_OK[0]) return; стоит раньше if (this.IsShorted()) и проверяет только нижнюю границу 0.08А. Из-за этого IsShorted() внутри Elevate() срабатывает только тогда, когда при КЗ блок питания уходит в защиту по напряжению (voltage <=│ 16V) и ток падает ниже 0.08А, а при высоком токе > 5А │ Elevate() считает, что мотор успешно запустился, и передает отлов КЗ фоновому StartPSUWatch.
@@ -578,7 +576,7 @@ class ClassSpiralSectionLift extends EventEmitter2 {
              */
             if (current_2 >= CURRENT_RANGE.WORK_OK[0]) {
                 this._ProxyLogger.Log({ level: 'D', msg: `Ток обновился до ${current_2.toFixed(2)} спустя ~${elapsed} мс` })
-                this.#_Context.movingDir = fwd ? 1 : -1;
+                // this.#_Context.movingDir = fwd ? 1 : -1;
                 this.#_Context.motorTransition = false;
                 return;
             }
@@ -681,7 +679,6 @@ class ClassSpiralSectionLift extends EventEmitter2 {
      */
     async OnFault(fault) {
         this.#_Context.timer?.clear?.();
-        this._ProxyLogger.Log({ level: 'I', msg: `Fault: ${fault.code}` });
         this.UpdateStatus(fault);
         try {
             if (fault.code == FAULTS.LIFT_SHORT_CIRCUIT && this.#_Channels.psuWork) {
@@ -696,7 +693,7 @@ class ClassSpiralSectionLift extends EventEmitter2 {
                 while (elapsed < 5000) {
                     await sleep(SLEEP_BETWEEN_STEPS);
                     elapsed += SLEEP_BETWEEN_STEPS;
-                    this._ProxyLogger.Log({ level: 'I', msg: `[STORAGE] Попытка восстановления: Iavg=${this._I_CurrBuffer.Filter()} V=${this._V_VoltBuffer.Filter()}` });
+                    this._ProxyLogger.Log({ level: 'I', msg: `[LIFT] Попытка восстановления: Iavg=${this._I_CurrBuffer.Filter()} V=${this._V_VoltBuffer.Filter()}` });
                     if (!this.IsShorted()) {
                         this._ProxyLogger.Log({ level: 'I', msg: `[LIFT] Успешное восстановление после перезагрузки ИП.` });
                         recovered = true;

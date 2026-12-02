@@ -313,7 +313,7 @@ class ClassSpiralSectionStorage extends EventEmitter2 {
 
             let index = this.#_Context.currentOrder?.unitIndex;
             if (typeof index != 'number') return;
-            // console.log(JSON.stringify({ state: this.#_FSM.State, I_curr, I_im: this.#_ProxyCh.GetValue(this.#_Channels.current), I_currState}));
+            
             switch (I_currState) {
                 case ELECTR_CURR_STATE.SHORT:
                     if (!this.#_StateAdapter.IsCellShorted(index)) {
@@ -398,7 +398,7 @@ class ClassSpiralSectionStorage extends EventEmitter2 {
         // if (itemsDispensed > itemsRequested) TODO: log error
         if (itemsDispensed >= itemsRequested || aborted) {
             this.#_Context.dispenseTimer?.clear();
-            this._ProxyLogger.Log({ level: 'D', msg: `[STORAGE] Сброс таймера (361)` });
+            // this._ProxyLogger.Log({ level: 'D', msg: `[STORAGE] Сброс таймера (361)` });
             this.#_Polling = false;
             this.emit(ClassSpiralSectionStorage.EVENTS.DISPENSE_DONE, {
                 cell: this.PosToInd(unitInUse.coords),
@@ -408,7 +408,7 @@ class ClassSpiralSectionStorage extends EventEmitter2 {
             this.#_FSM.Dispatch(this.EVENTS.COMPLETED, { index: indexInUse, itemsDispensed, itemsRequested });
         } else {
             this.#_Context.dispenseTimer?.reset();
-            this._ProxyLogger.Log({ level: 'D', msg: `[STORAGE] Ресет таймера (366)` });
+            // this._ProxyLogger.Log({ level: 'D', msg: `[STORAGE] Ресет таймера (366)` });
         }
     }
 
@@ -420,7 +420,7 @@ class ClassSpiralSectionStorage extends EventEmitter2 {
 
         this.#_Polling = false;
         this.#_Context.dispenseTimer?.clear();
-        this._ProxyLogger.Log({ level: 'D', msg: `[STORAGE] Сброс таймера (380)` });
+        // this._ProxyLogger.Log({ level: 'D', msg: `[STORAGE] Сброс таймера (380)` });
         this.#_FSM.Dispatch(this.EVENTS.FAULT, new StorageFault({ code: FAULTS.ERR_TAMPER, index, critical: false }));
     }
 
@@ -478,7 +478,6 @@ class ClassSpiralSectionStorage extends EventEmitter2 {
             this.#_FSM.Dispatch(this.EVENTS.RECOVERED);
 
         } catch (innerFault) {
-            console.log(innerFault);
             this._ProxyLogger.Log({ 
                 level: 'E', 
                 msg: `[STORAGE] Ошибка при попытке выполнении OnFault()`,

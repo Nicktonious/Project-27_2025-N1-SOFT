@@ -3,7 +3,6 @@ const assert = require('node:assert/strict');
 
 const { ClassSpiralSectionLift } = require('../../../js/srvSpiralSectionLift');
 const { LIFT_CONSTANTS, FAULTS } = require('../../../js/SpiralSectionConstants');
-const { LIFT_STATE } = require('../../../js/srvSpiralSectionStates');
 const { ClassFault: Fault } = require('../../../js/srvUtils');
 const {
     createLiftChannelsFixture,
@@ -66,13 +65,13 @@ describe('ClassSpiralSectionLift — управление состояниями
     describe('UpdateStatus(fault) — трансляция аварий в статусы цифрового двойника', () => {
         it('корректно маппит коды ошибок FAULTS в состояния sectionState.Lift и StateAdapter', () => {
             const cases = [
-                { code: FAULTS.BOTTOM_TAMPER_FAIL, expected: LIFT_STATE.ERR_TAMPER },
-                { code: FAULTS.IO_DRIVER_ERR,      expected: LIFT_STATE.BLOCKED },
-                { code: FAULTS.IO_PORT_ERR,        expected: LIFT_STATE.BLOCKED },
-                { code: FAULTS.LEVEL_SENSOR_FAIL,  expected: LIFT_STATE.ERR_LEVEL },
-                { code: FAULTS.LIFT_NO_POWER,      expected: LIFT_STATE.NO_POWER },
-                { code: FAULTS.LIFT_SHORT_CIRCUIT, expected: LIFT_STATE.SHORT_CIRCUIT },
-                { code: FAULTS.LIFT_OVERLOAD,      expected: LIFT_STATE.OVERLOAD },
+                { code: FAULTS.BOTTOM_TAMPER_FAIL, expected: 'ERR_TAMPER' },
+                { code: FAULTS.IO_DRIVER_ERR,      expected: 'BLOCKED' },
+                { code: FAULTS.IO_PORT_ERR,        expected: 'BLOCKED' },
+                { code: FAULTS.LEVEL_SENSOR_FAIL,  expected: 'ERR_LEVEL' },
+                { code: FAULTS.LIFT_NO_POWER,      expected: 'NO_POWER' },
+                { code: FAULTS.LIFT_SHORT_CIRCUIT, expected: 'SHORT_CIRCUIT' },
+                { code: FAULTS.LIFT_OVERLOAD,      expected: 'OVERLOAD' },
             ];
 
             for (const { code, expected } of cases) {
@@ -100,14 +99,14 @@ describe('ClassSpiralSectionLift — управление состояниями
             lift.UpdateStatus(new Fault({ code: FAULTS.LEVEL_SENSOR_FAIL }));
             assert.equal(lift.Level, undefined);
             assert.equal(lift.StateAdapter.HasLiftLevelError, true);
-            assert.equal(sectionState.Lift.Status, LIFT_STATE.ERR_LEVEL);
+            assert.equal(sectionState.Lift.Status, 'ERR_LEVEL');
         });
 
         it('не изменяет состояние при неизвестном коде ошибки или FAULTS.NONE', () => {
             lift.StateAdapter.SetLiftReady();
             lift.UpdateStatus(new Fault({ code: FAULTS.NONE }));
             assert.equal(lift.StateAdapter.IsLiftOk, true);
-            assert.equal(sectionState.Lift.Status, LIFT_STATE.OK);
+            assert.equal(sectionState.Lift.Status, 'OK');
         });
     });
 
@@ -121,7 +120,7 @@ describe('ClassSpiralSectionLift — управление состояниями
             lift.StateAdapter.SetLiftFault(FAULTS.LEVEL_SENSOR_FAIL);
             assert.equal(lift.StateAdapter.HasLiftLevelError, true);
             assert.equal(lift.StateAdapter.IsLiftOk, false);
-            assert.equal(sectionState.Lift.Status, LIFT_STATE.ERR_LEVEL);
+            assert.equal(sectionState.Lift.Status, 'ERR_LEVEL');
         });
 
         it('Available возвращает false только для критических статусов SHORT_CIRCUIT и OVERLOAD', () => {
@@ -141,12 +140,12 @@ describe('ClassSpiralSectionLift — управление состояниями
             lift.StateAdapter.SetLiftFault(FAULTS.LIFT_SHORT_CIRCUIT);
             assert.equal(lift.Available, false);
             assert.equal(lift.StateAdapter.IsLiftAvailable, false);
-            assert.equal(sectionState.Lift.Status, LIFT_STATE.SHORT_CIRCUIT);
+            assert.equal(sectionState.Lift.Status, 'SHORT_CIRCUIT');
 
             lift.StateAdapter.SetLiftFault(FAULTS.LIFT_OVERLOAD);
             assert.equal(lift.Available, false);
             assert.equal(lift.StateAdapter.IsLiftAvailable, false);
-            assert.equal(sectionState.Lift.Status, LIFT_STATE.OVERLOAD);
+            assert.equal(sectionState.Lift.Status, 'OVERLOAD');
         });
 
         it('Level изначально равен undefined и устанавливается в 0 при срабатывании нижнего тампера', () => {

@@ -3,7 +3,6 @@ const assert = require('node:assert/strict');
 
 const { ClassSpiralSectionStorage } = require('../../../js/srvSpiralSectionStorage');
 const { FAULTS } = require('../../../js/SpiralSectionConstants');
-const { SPIRAL_CELL_STATE } = require('../../../js/srvSpiralSectionStates');
 const {
     createStorageChannelsFixture,
     createMockSectionState,
@@ -77,9 +76,9 @@ describe('ClassSpiralSectionStorage — управление состояния�
             assert.equal(storage.StateAdapter.IsCellOk(targetCellIndex), false);
             assert.equal(storage.StateAdapter.IsCellOk(3), true);
             assert.equal(storage.StateAdapter.IsCellOk(5), true);
-            assert.equal(sectionState.Cells[targetCellIndex].Status, SPIRAL_CELL_STATE.ERR_TAMPER);
-            assert.equal(sectionState.Cells[3].Status, SPIRAL_CELL_STATE.OK);
-            assert.equal(sectionState.Cells[5].Status, SPIRAL_CELL_STATE.OK);
+            assert.equal(sectionState.Cells[targetCellIndex].Status, 'ERR_TAMPER');
+            assert.equal(sectionState.Cells[3].Status, 'OK');
+            assert.equal(sectionState.Cells[5].Status, 'OK');
 
             const unit4 = [...storage.UnitsByScope(targetCellIndex, 'single')][0];
             assert.equal(unit4.itemsDispensed, TEST_DISPENSED_COUNT);
@@ -101,10 +100,10 @@ describe('ClassSpiralSectionStorage — управление состояния�
                 }
             );
 
-            assert.equal(sectionState.Cells[4].Status, SPIRAL_CELL_STATE.BLOCKED);
-            assert.equal(sectionState.Cells[5].Status, SPIRAL_CELL_STATE.BLOCKED);
+            assert.equal(sectionState.Cells[4].Status, 'BLOCKED');
+            assert.equal(sectionState.Cells[5].Status, 'BLOCKED');
             // Защищенный статус КЗ не перезаписался на BLOCKED
-            assert.equal(sectionState.Cells[3].Status, SPIRAL_CELL_STATE.ACTUATOR_SHORT_CIRCUIT);
+            assert.equal(sectionState.Cells[3].Status, 'ACTUATOR_SHORT_CIRCUIT');
         });
 
         it('ClearOverloadStatus() сбрасывает все ячейки со статусом OVERLOAD_I обратно в OK, не трогая другие ошибки', () => {
@@ -117,9 +116,9 @@ describe('ClassSpiralSectionStorage — управление состояния�
             assert.equal(storage.StateAdapter.IsCellOk(1), true);
             assert.equal(storage.StateAdapter.IsCellOk(5), true);
             assert.equal(storage.StateAdapter.IsCellOk(8), false);
-            assert.equal(sectionState.Cells[1].Status, SPIRAL_CELL_STATE.OK);
-            assert.equal(sectionState.Cells[5].Status, SPIRAL_CELL_STATE.OK);
-            assert.equal(sectionState.Cells[8].Status, SPIRAL_CELL_STATE.ERR_TAMPER);
+            assert.equal(sectionState.Cells[1].Status, 'OK');
+            assert.equal(sectionState.Cells[5].Status, 'OK');
+            assert.equal(sectionState.Cells[8].Status, 'ERR_TAMPER');
         });
     });
 

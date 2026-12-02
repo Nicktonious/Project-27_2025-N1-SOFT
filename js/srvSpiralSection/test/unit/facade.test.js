@@ -11,7 +11,6 @@ const {
     createInitialChannelsState,
 } = require('../helpers/spiralSection.helper');
 const { ProxyChannelStub } = require('../../../../tests/helpers/ProxyChannelStub');
-const { AVAILABLE_STATE, SECTION_STATUS } = require('../../../srvStatesController/ts/IBaseSectionStates');
 
 const INIT_SETTLE_MS = 80;
 
@@ -78,8 +77,8 @@ describe('ClassVendingSectionFacade — Тестирование бизнес-л
             assert.equal(facade.StateAdapter.IsSectionBlocked, false);
             assert.equal(facade.StateAdapter.IsSectionAvailable, true);
             assert.equal(facade.StateAdapter.IsBusOk(), true);
-            assert.equal(sectionState.Status, SECTION_STATUS.IDLE);
-            assert.equal(sectionState.IsAvailable, AVAILABLE_STATE.YES);
+            assert.equal(sectionState.Status, 'IDLE');
+            assert.equal(sectionState.IsAvailable, 'YES');
             assert.ok(facade.MonitoringAdapter, 'MonitoringAdapter должен быть инициализирован');
         });
 
@@ -296,8 +295,8 @@ describe('ClassVendingSectionFacade — Тестирование бизнес-л
             assert.equal(facade._Context.order, null);
             assert.equal(facade.StateAdapter.IsSectionBlocked, false);
             assert.equal(facade.StateAdapter.IsSectionAvailable, true);
-            assert.equal(sectionState.Status, SECTION_STATUS.IDLE);
-            assert.equal(sectionState.IsAvailable, AVAILABLE_STATE.YES);
+            assert.equal(sectionState.Status, 'IDLE');
+            assert.equal(sectionState.IsAvailable, 'YES');
         });
     });
 });

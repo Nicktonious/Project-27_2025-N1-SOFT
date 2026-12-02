@@ -2,7 +2,6 @@ const { EventEmitter2 } = require("eventemitter2");
 const { ClassSpiralSection } = require("./srvSpiralSection");
 const { SpiralStateAdapter } = require("./srvSpiralStateAdapter");
 const { SpiralMonitoringAdapter } = require("./srvSpiralMonitoringAdapter");
-const { SECTION_TYPE } = require("../../srvStatesController/ts/IMachineConfig");
 const { default: StatesController } = require("../../srvStatesController/js/srvSectionStateController");
 
 let sleep = require('timers/promises').setTimeout;
@@ -119,7 +118,7 @@ class ClassVendingSectionFacade {
         }
 
         // Определение шины питания секции в StatesController.Machine.States.Bus
-        const busIdx = config.Power?.Buses?.findIndex(b => b.ID == spiralConf.PowerBus);
+        const busIdx = config.Power?.Bus?.findIndex(b => b.ID == spiralConf.PowerBus);
         let getBusState = busIdx >= 0 
             ? () => StatesController?.Machine?.States?.Bus?.[busIdx] 
             : null;

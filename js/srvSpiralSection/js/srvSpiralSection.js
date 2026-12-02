@@ -2,7 +2,7 @@ const { EventEmitter2 } = require("eventemitter2");
 const { ClassSpiralSectionLift }  = require('./srvSpiralSectionLift');
 const { ClassSpiralSectionStorage } = require('./srvSpiralSectionStorage');
 const { ClassFSM: FSM } = require('./srvFSM');
-const { FAULTS, STORAGE_CONSTANSTS, BOX_CONSTANTS, COMMON_CONSTANTS } = require('./SpiralSectionConstants');
+const { FAULTS, STORAGE_CONSTANTS, BOX_CONSTANTS, COMMON_CONSTANTS } = require('./SpiralSectionConstants');
 const ClassDeliveryBox = require("./srvDelieveryBox");
 const { SpiralStateAdapter } = require("./srvSpiralStateAdapter");
 const { SPIRAL_SAFE_MODE } = COMMON_CONSTANTS;
@@ -311,9 +311,15 @@ class ClassSpiralSection extends EventEmitter2 {
                 this.HandleErr(e, 'Ошибка при установке лифта в положение выдачи');
             }
 
-            if (this._Context.results.length > 0 && this.#_Lift.Level == 0) try {
-                for (let order of orders) 
-                    this.emit('result', { ok: true, cell: { row: order.row, column: order.column } });
+            if (this._Context.results.some(r => r.ok) && this.#_Lift.Level == 0) try {
+                for (let order of orders) {
+                    const isOrderOk = this._Context.results.some(
+                        r => r.ok && r.cell?.row == order.row && r.cell?.column == order.column
+                    );
+                    if (isOrderOk) {
+                        this.emit('result', { ok: true, cell: { row: order.row, column: order.column } });
+                    }
+                }
 
                 this.#_StateAdapter.SetSectionDelivery();
                 await this.#_Box.Deliver();
@@ -328,8 +334,10 @@ class ClassSpiralSection extends EventEmitter2 {
             this.HandleErr(e, 'Ошибка выполнения транзакции');
         } finally {
             for (let order of _orders) {
-                let orderResults = this._Context.results.filter(r => r.cell?.row == order.row && r.cell?.column == order.column).length;
-                if (orderResults == 0) {
+                const hasOk = this._Context.results.some(
+                    r => r.ok && r.cell?.row == order.row && r.cell?.column == order.column
+                );
+                if (!hasOk) {
                     this.emit('result', { ok: false, cell: { row: order.row, column: order.column } });
                 }
             }

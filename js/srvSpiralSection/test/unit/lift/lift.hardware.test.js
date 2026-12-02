@@ -200,7 +200,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
             emu.simulateTravel({
                 stepsCount: 1,
                 reachBottom: true,
-                stepIntervalMs: 30,
+                stepIntervalMs: 60,
             });
 
             await lift.ElevateToBottom();
@@ -254,7 +254,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
 
             emu.simulateTravel({
                 stepsCount: 3,
-                stepIntervalMs: 25,
+                stepIntervalMs: 60,
             });
 
             await lift.ElevateToLevel(3);
@@ -274,7 +274,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
             // Сначала поднимаем лифт на 4-й уровень
             let off = emu.simulateTravel({
                 stepsCount: 4,
-                stepIntervalMs: 20,
+                stepIntervalMs: 60,
             });
             await lift.ElevateToLevel(4);
             assert.equal(lift.Level, 4);
@@ -284,7 +284,7 @@ describe('ClassSpiralSectionLift — управление актуаторами
             // Теперь спускаем с 4-го на 2-й уровень (2 импульса вниз)
             off = emu.simulateTravel({
                 stepsCount: 2,
-                stepIntervalMs: 20,
+                stepIntervalMs: 60,
             });
             await lift.ElevateToLevel(2);
             off();
@@ -298,7 +298,6 @@ describe('ClassSpiralSectionLift — управление актуаторами
             emu.simulateTravel({
                 stepsCount: 3,
                 stepIntervalMs: 80,
-                startDelayMs: 60,
             });
 
             // Во время активного движения (через 250 мс, когда мотор уже запущен)
@@ -364,6 +363,47 @@ describe('ClassSpiralSectionLift — управление актуаторами
 
             assert.equal(lift.State, ClassSpiralSectionLift.STATE.IDLE);
             assert.equal(stub.getLastSentValue(channels.liftMotorCtrl), 'STOP');
+        });
+    });
+
+    // =========================================================================
+    // 6. Реактивная симуляция (simulateTravel без stepsCount, как в HMI)
+    // =========================================================================
+    describe('Реактивная симуляция движения (simulateTravel без stepsCount)', () => {
+        it('поднимает лифт на 6-й уровень и опускает к BOTTOM_LEVEL (0) без ухода в отрицательные уровни', async () => {
+            const passedLevels = [];
+            lift.on(ClassSpiralSectionLift.EVENTS.LEVEL_PASSED, ({ level }) => passedLevels.push(level));
+
+            emu.simulateTravel({ stepIntervalMs: 60 });
+            await lift.ElevateToBottom();
+
+            await lift.ElevateToLevel(6);
+            assert.equal(lift.Level, 6);
+            assert.equal(emu.level, 6);
+
+            passedLevels.length = 0;
+            await lift.ElevateToBottom();
+
+            assert.equal(lift.Level, 0);
+            assert.equal(emu.level, 0);
+            assert.equal(Math.min(...passedLevels), 1);
+            assert.equal(stub.GetValue(channels.liftBottomTamper), LIFT_CONSTANTS.LIFT_BOTTOM_TAMPER_ON);
+        });
+
+        it('при emu.setLevel(4) сбрасывает liftBottomTamper и при ElevateToBottom() доезжает до 0 без отрицательных уровней', async () => {
+            const passedLevels = [];
+            lift.on(ClassSpiralSectionLift.EVENTS.LEVEL_PASSED, ({ level }) => passedLevels.push(level));
+
+            emu.setLevel(4);
+            emu.simulateTravel({ stepIntervalMs: 60 });
+
+            // Лифт физически на 4 уровне — ElevateToBottom должен спуститься вниз, а не завершиться мгновенно
+            await lift.ElevateToBottom();
+
+            assert.equal(lift.Level, 0);
+            assert.equal(emu.level, 0);
+            assert.ok(passedLevels.length > 0, 'Лифт должен был начать движение вниз');
+            assert.equal(stub.GetValue(channels.liftBottomTamper), LIFT_CONSTANTS.LIFT_BOTTOM_TAMPER_ON);
         });
     });
 });

@@ -3,8 +3,6 @@ const assert = require('node:assert/strict');
 
 const { ClassSpiralSectionStorage } = require('../../../js/srvSpiralSectionStorage');
 const { STORAGE_CONSTANTS, COMMON_CONSTANTS, FAULTS } = require('../../../js/SpiralSectionConstants');
-const { SPIRAL_CELL_STATE } = require('../../../js/srvSpiralSectionStates');
-const { CELL_ACTION } = require('../../../../srvStatesController/ts/ISpiralSectionStates');
 const {
     createStorageChannelsFixture,
     createMockSectionState,
@@ -262,7 +260,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
             );
 
             // При IO_PORT_ERR все ячейки секции переводятся в BLOCKED (scope: 'all')
-            const allBlocked = Array.from({ length: ROWS * COLS }, (_, i) => sectionState.Cells[i].Status === SPIRAL_CELL_STATE.BLOCKED).every(Boolean);
+            const allBlocked = Array.from({ length: ROWS * COLS }, (_, i) => sectionState.Cells[i].Status === 'BLOCKED').every(Boolean);
             assert.equal(allBlocked, true);
             const allUnavailable = Array.from({ length: ROWS * COLS }, (_, i) => !storage.StateAdapter.IsCellAvailable(i)).every(Boolean);
             assert.equal(allUnavailable, true);
@@ -296,7 +294,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
                 rots: 1,
                 coords: { row: order.row, col: order.column }
             });
-            assert.equal(sectionState.Cells[targetInd].Action, CELL_ACTION.ACTION);
+            assert.equal(sectionState.Cells[targetInd].Action, 'ACTION');
         });
 
         it('выполняет выдачу нескольких единиц ТМЦ подряд (quantity = 3), отсчитывая ровно 3 срабатывания тампера перед выключением мотора', async () => {
@@ -391,7 +389,7 @@ describe('ClassSpiralSectionStorage — управление актуатора�
             );
 
             assert.equal(storage.StateAdapter.HasCellNoPower(targetInd), true);
-            assert.equal(sectionState.Cells[targetInd].Status, SPIRAL_CELL_STATE.ACTUATOR_NO_POWER);
+            assert.equal(sectionState.Cells[targetInd].Status, 'ACTUATOR_NO_POWER');
             assert.equal(failEvents.length, 1);
             assert.deepEqual(failEvents[0].cell, { row: order.row, column: order.column });
             assert.equal(failEvents[0].fault.code, FAULTS.ACTUATOR_NO_POWER);

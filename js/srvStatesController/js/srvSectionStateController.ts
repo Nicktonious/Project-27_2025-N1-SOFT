@@ -2,29 +2,9 @@
 // srvSectionStateController.ts
 import EventEmitter2 from "eventemitter2";
 import BaseSectionState from "./srvBaseSectionState";
-import {
-    GlobalStates,
-    MACHINE_STATUS,
-    GLOBAL_MACHINE_STATE,
-    RESOURCE_STATE,
-    GLOBAL_ACTION,
-    BUS_CURRENT_STATE,
-    MEAS_STATE,
-    NET_SUMMARY_STATE,
-    NET_DEVICE_STATE,
-    NET_LINK_STATE,
-    NET_POE_STATE,
-    NET_CAMERA_SERVICE_STATE,
-    NET_NTP_STATE,
-    NET_DNS_STATE,
-    NET_MQTT_STATE,
-    NET_DB_SERVICE_STATE,
-    NET_NODERED_STATE,
-    NET_GRAYLOG_STATE,
-    AVAILABLE_STATE
-} from "../ts/IGlobalStates";
-import { GlobalMonitoring } from "../ts/IGlobalMonitoring";
-import { MachineConfig, SECTION_TYPE, SectionConfig } from "../ts/IMachineConfig";
+import type { GlobalStates } from "../ts/IGlobalStates";
+import type { GlobalMonitoring } from "../ts/IGlobalMonitoring";
+import type { MachineConfig, SectionConfig } from "../ts/IMachineConfig";
 import { createReactiveState } from "./srvReactiveProxy";
 
 export interface IPortService extends EventEmitter2 {
@@ -85,101 +65,101 @@ class StatesController<TSection extends BaseSectionState<any> = BaseSectionState
                 Global: {
                     Name: config.Global?.ID || config.Global?.Model || 'Unknown',
                     StartDate: config.Global?.StartDate || '',
-                    Action: GLOBAL_ACTION.IDLE,
-                    Status: MACHINE_STATUS.OK,
-                    Mode: GLOBAL_MACHINE_STATE.RUNNING,
-                    MainsVoltage: MEAS_STATE.OK,
+                    Action: 'IDLE',
+                    Status: 'OK',
+                    Mode: 'RUNNING',
+                    MainsVoltage: 'OK',
                     Env: {
-                        Temp: MEAS_STATE.OK,
-                        Hum: MEAS_STATE.OK
+                        Temp: 'OK',
+                        Hum: 'OK'
                     },
-                    Resource: RESOURCE_STATE.OK
+                    Resource: 'OK'
                 },
                 Hub: {
-                    Low: { Temp: MEAS_STATE.OK },
-                    Mid: { Temp: MEAS_STATE.OK },
-                    High: { Temp: MEAS_STATE.OK }
+                    Low: { Temp: 'OK' },
+                    Mid: { Temp: 'OK' },
+                    High: { Temp: 'OK' }
                 },
                 Bus: (config.Power?.Bus || []).map(() => ({
-                    Voltage: MEAS_STATE.OK,
-                    Current: BUS_CURRENT_STATE.OK
+                    Voltage: 'OK',
+                    Current: 'OK'
                 })),
                 UPS: (config.Power?.UPS || []).map(() => ({
-                    VoltageIn: MEAS_STATE.OK,
-                    VoltageOut: MEAS_STATE.OK,
-                    CurrentOut: BUS_CURRENT_STATE.OK,
-                    Temp: MEAS_STATE.OK,
-                    ShortCircuit: AVAILABLE_STATE.NO,
-                    Enabled: AVAILABLE_STATE.YES,
-                    Resource: AVAILABLE_STATE.YES
+                    VoltageIn: 'OK',
+                    VoltageOut: 'OK',
+                    CurrentOut: 'OK',
+                    Temp: 'OK',
+                    ShortCircuit: 'NO',
+                    Enabled: 'YES',
+                    Resource: 'YES'
                 })),
                 PSU: (config.Power?.PSU || []).map(() => ({
-                    VoltageIn: MEAS_STATE.OK,
-                    VoltageOut: MEAS_STATE.OK,
-                    CurrentOut: BUS_CURRENT_STATE.OK,
-                    Temp: MEAS_STATE.OK,
-                    ShortCircuit: AVAILABLE_STATE.NO,
-                    Enabled: AVAILABLE_STATE.YES,
-                    Resource: AVAILABLE_STATE.YES
+                    VoltageIn: 'OK',
+                    VoltageOut: 'OK',
+                    CurrentOut: 'OK',
+                    Temp: 'OK',
+                    ShortCircuit: 'NO',
+                    Enabled: 'YES',
+                    Resource: 'YES'
                 })),
                 Net: {
                     Summary: {
-                        Machine: NET_SUMMARY_STATE.UNKNOWN,
-                        LAN: NET_SUMMARY_STATE.UNKNOWN,
-                        WAN: NET_SUMMARY_STATE.UNKNOWN,
-                        Services: NET_SUMMARY_STATE.UNKNOWN,
-                        Hubs: NET_SUMMARY_STATE.UNKNOWN,
-                        Cameras: NET_SUMMARY_STATE.UNKNOWN,
-                        Logging: NET_SUMMARY_STATE.UNKNOWN
+                        Machine: 'UNKNOWN',
+                        LAN: 'UNKNOWN',
+                        WAN: 'UNKNOWN',
+                        Services: 'UNKNOWN',
+                        Hubs: 'UNKNOWN',
+                        Cameras: 'UNKNOWN',
+                        Logging: 'UNKNOWN'
                     },
                     Device: {
-                        Router: NET_DEVICE_STATE.UNKNOWN,
-                        SW_PoE: NET_DEVICE_STATE.UNKNOWN,
-                        HubLow: NET_DEVICE_STATE.UNKNOWN,
-                        HubMid: NET_DEVICE_STATE.UNKNOWN,
-                        HubHigh: NET_DEVICE_STATE.UNKNOWN,
-                        Cam1: NET_DEVICE_STATE.UNKNOWN,
-                        Cam2: NET_DEVICE_STATE.UNKNOWN
+                        Router: 'UNKNOWN',
+                        SW_PoE: 'UNKNOWN',
+                        HubLow: 'UNKNOWN',
+                        HubMid: 'UNKNOWN',
+                        HubHigh: 'UNKNOWN',
+                        Cam1: 'UNKNOWN',
+                        Cam2: 'UNKNOWN'
                     },
                     Link: {
-                        Router_HubLow: NET_LINK_STATE.UNKNOWN,
-                        Router_HubMid: NET_LINK_STATE.UNKNOWN,
-                        Router_HubHigh: NET_LINK_STATE.UNKNOWN,
-                        Router_SW_PoE: NET_LINK_STATE.UNKNOWN,
-                        SW_PoE_Cam1: NET_LINK_STATE.UNKNOWN,
-                        SW_PoE_Cam2: NET_LINK_STATE.UNKNOWN
+                        Router_HubLow: 'UNKNOWN',
+                        Router_HubMid: 'UNKNOWN',
+                        Router_HubHigh: 'UNKNOWN',
+                        Router_SW_PoE: 'UNKNOWN',
+                        SW_PoE_Cam1: 'UNKNOWN',
+                        SW_PoE_Cam2: 'UNKNOWN'
                     },
                     PoE: {
-                        SW_PoE: NET_POE_STATE.UNKNOWN,
-                        Cam1: NET_POE_STATE.UNKNOWN,
-                        Cam2: NET_POE_STATE.UNKNOWN
+                        SW_PoE: 'UNKNOWN',
+                        Cam1: 'UNKNOWN',
+                        Cam2: 'UNKNOWN'
                     },
                     Camera: {
-                        Cam1_HTTP: NET_CAMERA_SERVICE_STATE.UNKNOWN,
-                        Cam2_HTTP: NET_CAMERA_SERVICE_STATE.UNKNOWN,
-                        Cam1_RTSP: NET_CAMERA_SERVICE_STATE.UNKNOWN,
-                        Cam2_RTSP: NET_CAMERA_SERVICE_STATE.UNKNOWN
+                        Cam1_HTTP: 'UNKNOWN',
+                        Cam2_HTTP: 'UNKNOWN',
+                        Cam1_RTSP: 'UNKNOWN',
+                        Cam2_RTSP: 'UNKNOWN'
                     },
                     Service: {
                         NTP: {
-                            Status: NET_NTP_STATE.UNKNOWN,
-                            HubLow: NET_NTP_STATE.UNKNOWN,
-                            HubMid: NET_NTP_STATE.UNKNOWN,
-                            HubHigh: NET_NTP_STATE.UNKNOWN,
-                            Cameras: NET_NTP_STATE.UNKNOWN
+                            Status: 'UNKNOWN',
+                            HubLow: 'UNKNOWN',
+                            HubMid: 'UNKNOWN',
+                            HubHigh: 'UNKNOWN',
+                            Cameras: 'UNKNOWN'
                         },
-                        DNS: NET_DNS_STATE.UNKNOWN,
-                        MQTT: NET_MQTT_STATE.UNKNOWN,
-                        Redis: NET_DB_SERVICE_STATE.UNKNOWN,
-                        MongoDB: NET_DB_SERVICE_STATE.UNKNOWN,
+                        DNS: 'UNKNOWN',
+                        MQTT: 'UNKNOWN',
+                        Redis: 'UNKNOWN',
+                        MongoDB: 'UNKNOWN',
                         NodeRED: {
-                            HubLow: NET_NODERED_STATE.UNKNOWN,
-                            HubMid: NET_NODERED_STATE.UNKNOWN,
-                            HubHigh: NET_NODERED_STATE.UNKNOWN
+                            HubLow: 'UNKNOWN',
+                            HubMid: 'UNKNOWN',
+                            HubHigh: 'UNKNOWN'
                         }
                     },
                     Logging: {
-                        Graylog: NET_GRAYLOG_STATE.UNKNOWN
+                        Graylog: 'UNKNOWN'
                     }
                 },
                 Sections: (opts.sections ?? []),
@@ -255,7 +235,7 @@ class StatesController<TSection extends BaseSectionState<any> = BaseSectionState
                             LightMax: 50000
                         }
                     })),
-                    Lift: sec.Type == SECTION_TYPE.SPIRAL ? {
+                    Lift: sec.Type == 'SPIRAL' ? {
                         Uptime: {
                             Lift: 0,
                             LiftMax: 100000,
@@ -267,7 +247,7 @@ class StatesController<TSection extends BaseSectionState<any> = BaseSectionState
                             DriveMax: 100000
                         }
                     } : undefined,
-                    DeliveryBox: sec.Type == SECTION_TYPE.SPIRAL ? {
+                    DeliveryBox: sec.Type == 'SPIRAL' ? {
                         Uptime: {
                             Lock: 0,
                             LockMax: 100000,
