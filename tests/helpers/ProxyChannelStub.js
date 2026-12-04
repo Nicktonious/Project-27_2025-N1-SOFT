@@ -12,9 +12,9 @@ class ProxyChannelStub {
     /**
      * @param {object} [options={}]
      * @param {Record<string, any>} [options.initialValues={}] Начальные значения каналов `{ [channelName]: value }`
-     * @param {boolean} [options.emitOnSetValue=false] Эмитить ли `${channel}-value` автоматически при вызове `SetValue`
+     * @param {boolean} [options.emitOnSetValue=true] Эмитить ли `${channel}-value` автоматически при вызове `SetValue`
      */
-    constructor({ initialValues = {}, emitOnSetValue = false } = {}) {
+    constructor({ initialValues = {}, emitOnSetValue = true } = {}) {
         /**
          * Эмиттер событий изменения каналов (`${channelName}-value`)
          * @type {EventEmitter2}
@@ -51,12 +51,6 @@ class ProxyChannelStub {
          */
         this._anySetHooks = new Set();
 
-        /**
-         * Кастомные/динамические геттеры для `GetValue(channel)`
-         * @type {Map<string, Function>}
-         */
-        this._getters = new Map();
-
         this._emitOnSetValue = emitOnSetValue;
 
         this.seed(initialValues, { emit: false });
@@ -72,14 +66,7 @@ class ProxyChannelStub {
      * @returns {any}
      */
     GetValue(channel) {
-        let value;
-        if (this._getters.has(channel)) {
-            const getter = this._getters.get(channel);
-            value = getter(this._values.get(channel), this);
-            this._values.set(channel, value);
-        } else {
-            value = this._values.get(channel);
-        }
+        const value = this._values.get(channel);
 
         this._getHistory.push({
             channel,
@@ -94,8 +81,10 @@ class ProxyChannelStub {
      * Запись значения в канал со стороны тестируемого кода
      * @param {string} channel
      * @param {any} value
+     * @param {object} [opts={}]
+     * @param {boolean} [opts.autoAck=this._emitOnSetValue] Эмитить ли `${channel}-value`
      */
-    SetValue(channel, value) {
+    SetValue(channel, value, { autoAck = this._emitOnSetValue } = {}) {
         const prevValue = this._values.get(channel);
         this._values.set(channel, value);
 
@@ -106,7 +95,7 @@ class ProxyChannelStub {
             timestamp: Date.now(),
         });
 
-        if (this._emitOnSetValue) {
+        if (autoAck) {
             this.Events.emit(`${channel}-value`, { Value: value });
         }
 
@@ -172,40 +161,6 @@ class ProxyChannelStub {
             this._values.set(channel, actual);
         }
         this.Events.emit(`${channel}-value`, { Value: actual });
-        return this;
-    }
-
-    /**
-     * Назначает функцию-геттер или очередь значений для `GetValue(channel)`
-     * @param {string} channel
-     * @param {Function | Array<any>} getterOrSequence Функция `(currentVal, stub) => nextVal` или массив значений по шагам
-     * @returns {this}
-     */
-    mockGetter(channel, getterOrSequence) {
-        if (typeof getterOrSequence === 'function') {
-            this._getters.set(channel, getterOrSequence);
-            return this;
-        }
-        if (Array.isArray(getterOrSequence) && getterOrSequence.length > 0) {
-            let idx = 0;
-            this._values.set(channel, getterOrSequence[0]);
-            this._getters.set(channel, () => {
-                const val = getterOrSequence[Math.min(idx, getterOrSequence.length - 1)];
-                idx++;
-                return val;
-            });
-            return this;
-        }
-        throw new TypeError('getterOrSequence must be a function or a non-empty array');
-    }
-
-    /**
-     * Удаляет кастомный геттер канала
-     * @param {string} channel
-     * @returns {this}
-     */
-    clearGetter(channel) {
-        this._getters.delete(channel);
         return this;
     }
 
@@ -321,7 +276,6 @@ class ProxyChannelStub {
         this._values.clear();
         this._setHooks.clear();
         this._anySetHooks.clear();
-        this._getters.clear();
         this.clearHistory();
 
         if (removeListeners) {
