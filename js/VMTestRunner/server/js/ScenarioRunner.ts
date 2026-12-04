@@ -1,5 +1,4 @@
 import { EventEmitter2 } from 'eventemitter2';
-import type ClassVendingSectionFacadeType from '#js/srvSpiralSection/js/srvVendingSectionFacade.js';
 import { FaultDispatcher } from './FaultDispatcher.js';
 import { ScenarioReportBuilder, type PushTimelineEvent } from './ReportBuilder.js';
 import {
@@ -8,9 +7,12 @@ import {
     createStatesController,
     resolveMachineAndSectionConfig,
     type ScenarioRunOptions,
+    type SectionRunnerFacade,
 } from './runContext.js';
+import { resolveScenarioChannels } from '../../shared/channels.js';
 import {
     parseScenario,
+    type ChannelChangeEvent,
     type FacadeResponseItem,
     type NormalizedScenario,
     type ScenarioReport,
@@ -50,21 +52,36 @@ export class ScenarioRunner extends EventEmitter2 {
 
     async run(rawScenario: TestScenarioInput, opts: ScenarioRunOptions = {}): Promise<ScenarioReport> {
         this.abortRequested = false;
-        const scenario = parseScenario(rawScenario);
-        const report = new ScenarioReportBuilder(scenario.name, (ev) => this.emit('timeline', ev));
+        const parsedScenario = parseScenario(rawScenario);
+        const report = new ScenarioReportBuilder(parsedScenario.name, (ev) => this.emit('timeline', ev));
 
-        const { config, secConf } = resolveMachineAndSectionConfig(scenario, opts);
+        const { config, secConf } = resolveMachineAndSectionConfig(parsedScenario, opts);
+        const scenario = parseScenario(
+            resolveScenarioChannels(parsedScenario, config as unknown as Record<string, unknown>)
+        );
         const statesController = createStatesController(config, scenario.statesOverride, opts.statesController);
         const { stub, emu } = createEmulatorEnv(secConf, scenario.channelsPatch);
-        const facade = createFacadeEnv(secConf, stub, statesController, report.addEvent);
+        const facade = createFacadeEnv(secConf, stub, statesController, report.addEvent, {
+            boxUnlockTimeoutSec: scenario.emulator.boxUnlockTimeoutSec,
+        });
         let dispatcher: FaultDispatcher | null = null;
+        const onChannelEvent = (eventName: string | string[], payload: unknown) => {
+            const name = Array.isArray(eventName) ? eventName.join('.') : String(eventName);
+            if (!name.endsWith('-value')) return;
+            const ev: ChannelChangeEvent = {
+                timestamp: Date.now(),
+                channel: name.slice(0, -'-value'.length),
+                value: (payload as { Value?: unknown } | undefined)?.Value,
+            };
+            this.emit('channel', ev);
+        };
 
         try {
             await new Promise((r) => setTimeout(r, INIT_SETTLE_MS));
             stub.clearHistory();
             report.clearTimeline();
+            stub.Events.onAny(onChannelEvent);
 
-            facade.Section.Box.unlockTimeout = scenario.emulator.boxUnlockTimeoutSec;
             emu.attachSectionSimulation(scenario.emulator);
 
             dispatcher = new FaultDispatcher({
@@ -98,6 +115,7 @@ export class ScenarioRunner extends EventEmitter2 {
             return report.build({ aborted, timedOut, statesController, stub });
         } finally {
             this.abortFn = null;
+            stub.Events.offAny(onChannelEvent);
             dispatcher?.cleanup();
             emu.cleanup();
             facade.Reset();
@@ -107,7 +125,7 @@ export class ScenarioRunner extends EventEmitter2 {
 
     private awaitTransaction(
         txPromise: Promise<unknown>,
-        facade: ClassVendingSectionFacadeType,
+        facade: SectionRunnerFacade,
         timeoutMs: number,
         pushEvent: PushTimelineEvent
     ): Promise<{ aborted: boolean; timedOut: boolean }> {
@@ -126,14 +144,14 @@ export class ScenarioRunner extends EventEmitter2 {
             this.abortFn = () => {
                 aborted = true;
                 pushEvent('lifecycle', 'Сценарий прерван пользователем', { level: 'W' });
-                facade.Section.Abort();
+                facade.Section?.Abort?.();
                 finish();
             };
 
             const watchdog = setTimeout(() => {
                 timedOut = true;
                 pushEvent('lifecycle', `Превышен watchdog-таймаут ${timeoutMs} мс`, { level: 'E' });
-                facade.Section.Abort();
+                facade.Section?.Abort?.();
                 finish();
             }, timeoutMs);
 

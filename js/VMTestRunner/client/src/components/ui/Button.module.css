@@ -53,3 +53,9 @@
     font-size: var(--font-s);
     border-radius: var(--radius-s);
 }
+
+.lg {
+    padding: 14px 18px;
+    font-size: var(--font-l);
+    font-weight: 600;
+}

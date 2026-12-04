@@ -5,12 +5,13 @@ import type {
     StartRunRequest,
     StartRunResponse,
 } from '@shared/api.contract.ts';
-import type { ScenarioReport, TimelineEvent } from '@shared/scenario.schema.ts';
+import type { ChannelChangeEvent, ScenarioReport, TimelineEvent } from '@shared/scenario.schema.ts';
 
 export function useTestRun() {
     const [runId, setRunId] = useState<string | null>(null);
     const [status, setStatus] = useState<RunStatus>('IDLE');
     const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
+    const [channelEvents, setChannelEvents] = useState<ChannelChangeEvent[]>([]);
     const [report, setReport] = useState<ScenarioReport | null>(null);
     const [error, setError] = useState<string | null>(null);
     const esRef = useRef<EventSource | null>(null);
@@ -30,6 +31,7 @@ export function useTestRun() {
             setError(null);
             setReport(null);
             setTimeline([]);
+            setChannelEvents([]);
             setStatus('RUNNING');
 
             try {
@@ -52,6 +54,11 @@ export function useTestRun() {
                 es.addEventListener('timeline', (msg) => {
                     const ev = JSON.parse((msg as MessageEvent).data) as TimelineEvent;
                     setTimeline((prev) => [...prev, ev]);
+                });
+
+                es.addEventListener('channel', (msg) => {
+                    const ev = JSON.parse((msg as MessageEvent).data) as ChannelChangeEvent;
+                    setChannelEvents((prev) => [...prev, ev]);
                 });
 
                 es.addEventListener('done', (msg) => {
@@ -89,9 +96,10 @@ export function useTestRun() {
         setRunId(null);
         setStatus('IDLE');
         setTimeline([]);
+        setChannelEvents([]);
         setReport(null);
         setError(null);
     }, [closeStream]);
 
-    return { runId, status, timeline, report, error, startRun, abortRun, resetRun };
+    return { runId, status, timeline, channelEvents, report, error, startRun, abortRun, resetRun };
 }

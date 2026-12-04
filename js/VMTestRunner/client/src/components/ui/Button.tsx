@@ -3,7 +3,7 @@ import styles from './Button.module.css';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: 'primary' | 'secondary' | 'danger';
-    size?: 'md' | 'sm';
+    size?: 'lg' | 'md' | 'sm';
 }
 
 export function Button({
@@ -13,7 +13,8 @@ export function Button({
     type = 'button',
     ...rest
 }: ButtonProps) {
-    const cls = [styles.btn, styles[variant], size === 'sm' ? styles.sm : '', className]
+    const sizeCls = size === 'md' ? '' : styles[size];
+    const cls = [styles.btn, styles[variant], sizeCls, className]
         .filter(Boolean)
         .join(' ');
     return <button type={type} className={cls} {...rest} />;

@@ -26,6 +26,7 @@ interface MachineConfigLoaderProps {
 export function MachineConfigLoader({ onLoadConfig, isLoading = false, error }: MachineConfigLoaderProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [hasCached, setHasCached] = useState<boolean>(() => readCachedConfig() !== null);
+    const [parseError, setParseError] = useState<string | null>(null);
 
     const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -33,11 +34,15 @@ export function MachineConfigLoader({ onLoadConfig, isLoading = false, error }: 
         try {
             const text = await file.text();
             const parsed = JSON.parse(text) as Record<string, unknown>;
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                throw new Error('Ожидается JSON-объект MachineConfig');
+            }
             localStorage.setItem(LAST_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
             setHasCached(true);
+            setParseError(null);
             onLoadConfig(parsed);
-        } catch {
-            // Невалидный JSON игнорируется
+        } catch (err) {
+            setParseError(err instanceof Error ? `Ошибка чтения JSON: ${err.message}` : 'Некорректный JSON-файл');
         } finally {
             e.target.value = '';
         }
@@ -45,8 +50,13 @@ export function MachineConfigLoader({ onLoadConfig, isLoading = false, error }: 
 
     const handleLoadLast = () => {
         const cached = readCachedConfig();
-        if (cached) onLoadConfig(cached);
+        if (cached) {
+            setParseError(null);
+            onLoadConfig(cached);
+        }
     };
+
+    const displayError = parseError ?? error;
 
     return (
         <div className={styles.wrapper}>
@@ -60,7 +70,8 @@ export function MachineConfigLoader({ onLoadConfig, isLoading = false, error }: 
                 />
                 <Button
                     variant="primary"
-                    className={styles.bigBtn}
+                    size="lg"
+                    className={styles.fullWidth}
                     disabled={isLoading}
                     onClick={() => fileInputRef.current?.click()}
                 >
@@ -68,14 +79,15 @@ export function MachineConfigLoader({ onLoadConfig, isLoading = false, error }: 
                 </Button>
                 <Button
                     variant="secondary"
-                    className={styles.bigBtn}
+                    size="lg"
+                    className={styles.fullWidth}
                     disabled={!hasCached || isLoading}
                     onClick={handleLoadLast}
                 >
                     Выбрать последний
                 </Button>
             </div>
-            {error && <div className={styles.errorBox}>{error}</div>}
+            {displayError && <div className={styles.errorBox}>{displayError}</div>}
         </div>
     );
 }

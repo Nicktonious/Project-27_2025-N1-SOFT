@@ -1,16 +1,12 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { MachineConfig } from '#js/srvStatesController/ts/IMachineConfig.ts';
 import type { StartRunRequest } from '../../shared/api.contract.js';
-import type { TimelineEvent } from '../../shared/scenario.schema.js';
 import { HMI_PRESETS } from './presets.js';
 import { createStatesController } from './runContext.js';
 import { RunManager } from './RunManager.js';
+import { streamRunEvents } from './sseStream.js';
 
 const PORT = Number(process.env.PORT ?? 3001);
-
-function writeSseEvent(stream: NodeJS.WritableStream, event: string, data: unknown): void {
-    stream.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-}
 
 export function createApiServer(): FastifyInstance {
     const app = Fastify({ logger: false });
@@ -65,38 +61,7 @@ export function createApiServer(): FastifyInstance {
         const rec = runManager.getRecord(request.params.runId);
         if (!rec) return reply.code(404).send({ error: 'Прогон не найден' });
 
-        reply.hijack();
-        const raw = reply.raw;
-        raw.writeHead(200, {
-            'Content-Type': 'text/event-stream; charset=utf-8',
-            'Cache-Control': 'no-cache, no-transform',
-            Connection: 'keep-alive',
-        });
-
-        for (const ev of rec.timeline) {
-            writeSseEvent(raw, 'timeline', ev);
-        }
-
-        if (rec.status !== 'RUNNING') {
-            writeSseEvent(raw, 'done', runManager.getStatus(rec.runId));
-            raw.end();
-            return;
-        }
-
-        const onTimeline = (ev: TimelineEvent) => writeSseEvent(raw, 'timeline', ev);
-        const onDone = (status: unknown) => {
-            cleanup();
-            writeSseEvent(raw, 'done', status);
-            raw.end();
-        };
-        const cleanup = () => {
-            rec.emitter.off('timeline', onTimeline);
-            rec.emitter.off('done', onDone);
-        };
-
-        rec.emitter.on('timeline', onTimeline);
-        rec.emitter.on('done', onDone);
-        request.raw.on('close', cleanup);
+        streamRunEvents(request, reply, rec, () => runManager.getStatus(rec.runId));
     });
 
     return app;

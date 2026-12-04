@@ -29,28 +29,32 @@ const OrderSchema = z.discriminatedUnion('command', [
     }),
 ]);
 
-const EmulatorConfigSchema = z
-    .object({
-        liftStartDelayMs: z.number().min(0).default(40),
-        liftStepIntervalMs: z.number().min(1).default(30),
-        spiralFirstPulseDelayMs: z.number().min(0).default(880),
-        boxOpenDelayMs: z.number().min(0).default(60),
-        boxHoldOpenMs: z.number().min(0).default(360),
-        boxUnlockTimeoutSec: z.number().min(0.1).default(2),
-        silentAck: z.boolean().default(false),
-        driverError: z.string().nullable().default(null),
-        liftNoPower: z.boolean().default(false),
-        liftShortOnStart: z.boolean().default(false),
-        spiralNoPower: z.boolean().default(false),
-        spiralNoPowerTargets: z.array(z.number().int().min(0)).default([]),
-        spiralShortOnStep1: z.boolean().default(false),
-        spiralShortTargets: z.array(z.number().int().min(0)).default([]),
-        suppressLevelSensor: z.boolean().default(false),
-        suppressTamperPulse: z.boolean().default(false),
-        suppressBoxOpen: z.boolean().default(false),
-        initialLiftLevel: z.number().int().min(0).default(0),
-    })
-    .prefault({});
+const EmulatorBaseSchema = z.object({
+    liftStepIntervalMs: z.number().min(1).optional(),
+    spiralFirstPulseDelayMs: z.number().min(0).default(880),
+    boxOpenDelayMs: z.number().min(0).default(60),
+    boxHoldOpenMs: z.number().min(0).default(360),
+    boxUnlockTimeoutSec: z.number().min(0.1).default(2),
+    silentAck: z.boolean().default(false),
+    driverError: z.string().nullable().default(null),
+    liftNoPower: z.boolean().default(false),
+    liftShortOnStart: z.boolean().default(false),
+    spiralNoPower: z.boolean().default(false),
+    spiralNoPowerTargets: z.array(z.number().int().min(0)).default([]),
+    spiralShortOnStep1: z.boolean().default(false),
+    spiralShortTargets: z.array(z.number().int().min(0)).default([]),
+    suppressLevelSensor: z.boolean().default(false),
+    suppressTamperPulse: z.boolean().default(false),
+    suppressBoxOpen: z.boolean().default(false),
+    initialLiftLevel: z.number().int().min(0).default(0),
+    keyLeakOnGnd: z.boolean().default(false),
+    keyStuckOnOff: z.boolean().default(false),
+    autoUnlockDoor: z.boolean().default(true),
+    cellUnlockDelayMs: z.number().min(0).default(50),
+    cellAutoCloseAfterMs: z.number().min(0).nullable().default(null),
+});
+
+const EmulatorConfigSchema = EmulatorBaseSchema.prefault({});
 
 const FaultTriggerSchema = z.discriminatedUnion('type', [
     z.object({ type: z.literal('afterMs'), ms: z.number().min(0) }),
@@ -75,7 +79,7 @@ const FaultActionSchema = z.discriminatedUnion('type', [
     }),
     z.object({
         type: z.literal('patchEmulator'),
-        patch: z.record(z.string(), z.unknown()),
+        patch: EmulatorBaseSchema.partial(),
     }),
 ]);
 
@@ -143,6 +147,12 @@ export type TestScenarioInput = z.input<typeof TestScenarioSchema>;
 export type NormalizedScenario = z.output<typeof TestScenarioSchema>;
 export type FaultRule = z.output<typeof FaultRuleSchema>;
 export type FaultAction = z.output<typeof FaultActionSchema>;
+
+export interface ChannelChangeEvent {
+    timestamp: number;
+    channel: string;
+    value: unknown;
+}
 
 export interface TimelineEvent {
     timestamp: number;

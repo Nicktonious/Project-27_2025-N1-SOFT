@@ -1,5 +1,7 @@
 import { useFormContext, useWatch } from 'react-hook-form';
+import { findTargetSection } from '@shared/channels.ts';
 import type { TestScenarioInput } from '@shared/scenario.schema.ts';
+import { applyConfigSectionToForm } from '../../utils/sectionForm.ts';
 import { Accordion } from '../ui/Accordion.tsx';
 import { Button } from '../ui/Button.tsx';
 import { JsonViewer } from '../ui/JsonViewer.tsx';
@@ -30,13 +32,9 @@ export function ConfigAndStatesSection({
 
     const handleMachineConfigChange = (nextCfg: Record<string, unknown>) => {
         setValue('machineConfig', nextCfg, { shouldDirty: true, shouldValidate: true });
-        const sections = (nextCfg as { Sections?: Array<{ ID: string; Rows?: number; Cols?: number; PowerBus?: string; Type?: string }> }).Sections;
-        const firstSpiral = sections?.find((s) => s.Type === 'SPIRAL') ?? sections?.[0];
-        if (firstSpiral) {
-            setValue('section.id', String(firstSpiral.ID));
-            if (typeof firstSpiral.Rows === 'number') setValue('section.rows', firstSpiral.Rows);
-            if (typeof firstSpiral.Cols === 'number') setValue('section.cols', firstSpiral.Cols);
-            if (typeof firstSpiral.PowerBus === 'string') setValue('section.powerBus', firstSpiral.PowerBus);
+        const target = findTargetSection(nextCfg);
+        if (target) {
+            applyConfigSectionToForm(setValue, target, { shouldDirty: true, shouldValidate: true });
         }
     };
 

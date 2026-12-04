@@ -14,6 +14,7 @@ interface ScenarioConfiguratorProps {
     form: UseFormReturn<TestScenarioInput>;
     presetKeys: Array<{ key: string; label: string }>;
     selectedPreset: string;
+    isUserPreset: boolean;
     restPayload: Record<string, unknown>;
     validationErrors: Array<{ path: string; message: string }>;
     baseStates: Record<string, unknown> | null;
@@ -21,6 +22,9 @@ interface ScenarioConfiguratorProps {
     initError: string | null;
     onSelectPreset: (key: string) => void;
     onResetPreset: () => void;
+    onSaveUserPreset: (name: string) => void;
+    onDeleteUserPreset: () => void;
+    onDownloadPreset: () => void;
     onRetryInitStates: () => void;
     onClearMachineConfig: () => void;
 }
@@ -29,6 +33,7 @@ export function ScenarioConfigurator({
     form,
     presetKeys,
     selectedPreset,
+    isUserPreset,
     restPayload,
     validationErrors,
     baseStates,
@@ -36,6 +41,9 @@ export function ScenarioConfigurator({
     initError,
     onSelectPreset,
     onResetPreset,
+    onSaveUserPreset,
+    onDeleteUserPreset,
+    onDownloadPreset,
     onRetryInitStates,
     onClearMachineConfig,
 }: ScenarioConfiguratorProps) {
@@ -69,8 +77,12 @@ export function ScenarioConfigurator({
                         <BasicSection
                             presetKeys={presetKeys}
                             selectedPreset={selectedPreset}
+                            isUserPreset={isUserPreset}
                             onSelectPreset={onSelectPreset}
                             onResetPreset={onResetPreset}
+                            onSaveUserPreset={onSaveUserPreset}
+                            onDeleteUserPreset={onDeleteUserPreset}
+                            onDownloadPreset={onDownloadPreset}
                         />
                         <OrderSection />
                         <ConfigAndStatesSection

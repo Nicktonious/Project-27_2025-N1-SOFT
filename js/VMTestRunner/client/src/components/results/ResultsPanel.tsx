@@ -1,8 +1,9 @@
 import type { RunStatus } from '@shared/api.contract.ts';
-import type { ScenarioReport, TimelineEvent } from '@shared/scenario.schema.ts';
+import type { ChannelChangeEvent, ScenarioReport, TimelineEvent } from '@shared/scenario.schema.ts';
 import { Accordion } from '../ui/Accordion.tsx';
 import { Badge } from '../ui/Badge.tsx';
 import { JsonViewer } from '../ui/JsonViewer.tsx';
+import { ChannelTimingDiagram } from './ChannelTimingDiagram.tsx';
 import styles from './ResultsPanel.module.css';
 
 export interface ExpectedCellItem {
@@ -15,6 +16,7 @@ interface ResultsPanelProps {
     runId: string | null;
     status: RunStatus;
     timeline: TimelineEvent[];
+    channelEvents: ChannelChangeEvent[];
     report: ScenarioReport | null;
     error: string | null;
     expectedCells?: ExpectedCellItem[];
@@ -40,6 +42,7 @@ export function ResultsPanel({
     runId,
     status,
     timeline,
+    channelEvents,
     report,
     error,
     expectedCells = [],
@@ -122,7 +125,7 @@ export function ResultsPanel({
                                                 <td>
                                                     {row.expected ? (
                                                         <Badge tone={row.expected === 'OK' ? 'success' : 'danger'}>
-                                                            {row.expected === 'FAIL' ? 'FAILED' : 'OK'}
+                                                            {row.expected}
                                                         </Badge>
                                                     ) : (
                                                         '—'
@@ -131,7 +134,7 @@ export function ResultsPanel({
                                                 <td>
                                                     {row.actual ? (
                                                         <Badge tone={row.actual === 'OK' ? 'success' : 'danger'}>
-                                                            {row.actual === 'FAIL' ? 'FAILED' : 'OK'}
+                                                            {row.actual}
                                                         </Badge>
                                                     ) : (
                                                         <Badge tone="neutral">Нет ответа</Badge>
@@ -176,6 +179,12 @@ export function ResultsPanel({
                         </div>
                     )}
                 </>
+            )}
+
+            {channelEvents.length > 0 && (
+                <Accordion title={`Диаграмма сигналов каналов (${channelEvents.length})`} defaultOpen>
+                    <ChannelTimingDiagram events={channelEvents} />
+                </Accordion>
             )}
 
             {timeline.length > 0 && (

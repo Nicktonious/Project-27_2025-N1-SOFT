@@ -1,0 +1,212 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: var(--font-s);
+    color: var(--text-secondary);
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.zoomGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.zoomLabel {
+    min-width: 34px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: var(--font-s);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.filterInput {
+    width: 180px;
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-size: var(--font-s);
+    color: var(--text-primary);
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-s);
+    outline: none;
+}
+
+.filterInput:focus {
+    border-color: var(--color-primary);
+}
+
+.chart {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-m);
+    background-color: var(--bg-subtle);
+    padding: 8px;
+    display: flex;
+    align-items: flex-start;
+    overflow-x: auto;
+}
+
+.namesCol {
+    width: 160px;
+    flex-shrink: 0;
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background-color: var(--bg-subtle);
+    padding-right: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.namesHeader {
+    height: 18px;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-default);
+}
+
+.channelName {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: var(--font-s);
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tracksCol {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.axisTrack {
+    position: relative;
+    height: 18px;
+    border-bottom: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.axisTick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.axisTickFirst {
+    left: 0;
+    transform: none;
+}
+
+.axisTickLast {
+    right: 0;
+    left: auto;
+    transform: none;
+}
+
+.track {
+    position: relative;
+    height: 24px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.segment {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    min-width: 2px;
+    border-radius: 3px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255, 255, 255, 0.35);
+    box-sizing: border-box;
+    cursor: default;
+}
+
+.cursorLine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #dc2626;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.cursorBadge {
+    position: absolute;
+    top: 0;
+    left: 4px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background-color: #dc2626;
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    line-height: 1.3;
+}
+
+.cursorBadgeFlip {
+    left: auto;
+    right: 4px;
+}
+
+.segIdle {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+.segActive {
+    background-color: #bfdbfe;
+    color: #1e3a8a;
+}
+
+.segWarn {
+    background-color: #fde68a;
+    color: #78350f;
+}
+
+.segZero {
+    background-color: #dcfce7;
+    color: #166534;
+}

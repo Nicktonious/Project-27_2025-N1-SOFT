@@ -3,6 +3,7 @@ import { EventEmitter2 } from 'eventemitter2';
 import type { RunStatus, RunStatusResponse, SectionType } from '../../shared/api.contract.js';
 import {
     parseScenario,
+    type ChannelChangeEvent,
     type ScenarioReport,
     type TestScenarioInput,
     type TimelineEvent,
@@ -16,9 +17,13 @@ export interface RunRecord {
     runner: ScenarioRunner;
     emitter: EventEmitter2;
     timeline: TimelineEvent[];
+    channelHistory: ChannelChangeEvent[];
     report: ScenarioReport | null;
     error?: string;
 }
+
+const MAX_RUN_HISTORY = 50;
+const SUPPORTED_SECTION_TYPES = new Set<SectionType>(['SPIRAL', 'POST']);
 
 /**
  * Управляет запуском и состоянием тестовых прогонов ScenarioRunner.
@@ -27,8 +32,8 @@ export class RunManager {
     private readonly runs = new Map<string, RunRecord>();
 
     startRun(sectionType: SectionType, scenario: TestScenarioInput): RunRecord {
-        if (sectionType !== 'SPIRAL') {
-            throw new Error(`Секция типа "${sectionType}" пока не поддерживается.`);
+        if (!SUPPORTED_SECTION_TYPES.has(sectionType)) {
+            throw new Error(`Секция типа "${sectionType}" не поддерживается.`);
         }
         parseScenario(scenario);
 
@@ -42,13 +47,19 @@ export class RunManager {
             runner,
             emitter,
             timeline: [],
+            channelHistory: [],
             report: null,
         };
         this.runs.set(runId, record);
+        this.pruneHistory();
 
         runner.on('timeline', (ev: TimelineEvent) => {
             record.timeline.push(ev);
             emitter.emit('timeline', ev);
+        });
+        runner.on('channel', (ev: ChannelChangeEvent) => {
+            record.channelHistory.push(ev);
+            emitter.emit('channel', ev);
         });
 
         runner
@@ -82,13 +93,18 @@ export class RunManager {
         return rec ? this.toStatusResponse(rec) : undefined;
     }
 
+    private pruneHistory(): void {
+        if (this.runs.size <= MAX_RUN_HISTORY) return;
+        for (const [id, rec] of this.runs) {
+            if (rec.status !== 'RUNNING') {
+                this.runs.delete(id);
+                if (this.runs.size <= MAX_RUN_HISTORY) break;
+            }
+        }
+    }
+
     private toStatusResponse(rec: RunRecord): RunStatusResponse {
-        return {
-            runId: rec.runId,
-            sectionType: rec.sectionType,
-            status: rec.status,
-            report: rec.report,
-            ...(rec.error ? { error: rec.error } : {}),
-        };
+        const { runner: _runner, emitter: _emitter, timeline: _timeline, channelHistory: _ch, ...status } = rec;
+        return status;
     }
 }

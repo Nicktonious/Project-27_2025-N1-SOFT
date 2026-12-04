@@ -77,8 +77,7 @@
 }
 
 .hint {
-    font-size: var(--font-s);
-    color: var(--text-muted);
+    composes: hint from '../../styles/shared.module.css';
 }
 
 .radioGroup {

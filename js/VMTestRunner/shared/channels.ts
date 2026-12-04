@@ -1,3 +1,4 @@
+import type { MachineConfig, SectionConfig } from '../../srvStatesController/ts/IMachineConfig.js';
 import type { TestScenarioInput } from './scenario.schema.js';
 
 export interface ChannelEntry {
@@ -5,17 +6,11 @@ export interface ChannelEntry {
     channel: string;
 }
 
-interface ConfigSectionLike {
-    ID?: string | number;
-    Type?: string;
-    Channels?: Record<string, unknown>;
-}
-
-function findTargetSection(
-    machineConfig: Record<string, unknown> | undefined,
+export function findTargetSection(
+    machineConfig: Partial<MachineConfig> | Record<string, unknown> | undefined,
     sectionId?: string
-): ConfigSectionLike | undefined {
-    const sections = (machineConfig as { Sections?: ConfigSectionLike[] } | undefined)?.Sections;
+): SectionConfig | undefined {
+    const sections = (machineConfig as { Sections?: SectionConfig[] } | undefined)?.Sections;
     if (!Array.isArray(sections) || sections.length === 0) return undefined;
     if (sectionId) {
         const byId = sections.find((s) => String(s.ID) === String(sectionId));

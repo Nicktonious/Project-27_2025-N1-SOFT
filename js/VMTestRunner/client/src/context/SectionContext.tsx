@@ -24,10 +24,10 @@ const SECTIONS_REGISTRY: SectionMeta[] = [
         ],
     },
     {
-        type: 'CELL',
-        label: 'Ячеечная секция / Постамат (CELL)',
-        supported: false,
-        commands: [],
+        type: 'POST',
+        label: 'Постаматная секция (POST)',
+        supported: true,
+        commands: ['GetItem'],
         availableChannels: [],
     },
 ];

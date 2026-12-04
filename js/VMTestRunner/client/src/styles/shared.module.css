@@ -25,3 +25,9 @@
     border-radius: var(--radius-s);
     white-space: pre-wrap;
 }
+
+.hint {
+    margin: 0;
+    font-size: var(--font-s);
+    color: var(--text-muted);
+}

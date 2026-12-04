@@ -1,6 +1,6 @@
 import type { ScenarioReport, TestScenarioInput } from './scenario.schema.js';
 
-export type SectionType = 'SPIRAL' | 'CELL';
+export type SectionType = 'SPIRAL' | 'POST';
 
 export type RunStatus = 'IDLE' | 'RUNNING' | 'COMPLETED' | 'ABORTED' | 'TIMED_OUT' | 'ERROR';
 
