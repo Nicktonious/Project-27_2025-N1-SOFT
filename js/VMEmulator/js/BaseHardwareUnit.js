@@ -18,13 +18,21 @@ class BaseHardwareUnit {
         this.pendingTimers = new Set();
     }
 
-    _delay(ms) {
+    _delay(ms, signal) {
+        if (signal?.aborted) return Promise.resolve(false);
         return new Promise((res) => {
-            const t = setTimeout(() => {
+            const onAbort = () => {
+                clearTimeout(t);
                 this.pendingTimers.delete(t);
-                res();
+                res(false);
+            };
+            const t = setTimeout(() => {
+                signal?.removeEventListener('abort', onAbort);
+                this.pendingTimers.delete(t);
+                res(true);
             }, ms);
             this.pendingTimers.add(t);
+            signal?.addEventListener('abort', onAbort, { once: true });
         });
     }
 

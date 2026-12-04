@@ -23,13 +23,18 @@ class Lift extends BaseHardwareUnit {
 
         this.motorListenerOff = null;
         this.level = 0;
-        this.startDelayMs = 70;
-        this.stepIntervalMs = 30;
+        this.stepIntervalMs = LIFT_CONSTANTS.ELEVATE_NEXT_AVG_TIME;
         this.hasPower = true;
         this.isShorted = false;
         this.stuckOnStop = false;
         this.suppressLevelSensor = false;
         this.elevating = false;
+        this._moveController = null;
+    }
+
+    _cancelMove() {
+        this._moveController?.abort();
+        this._moveController = null;
     }
 
     setPower(enabled = true) {
@@ -61,11 +66,13 @@ class Lift extends BaseHardwareUnit {
 
     setLevel(level) {
         this.level = Math.max(0, Number(level) || 0);
+        if (this.proxy && this.channels?.liftBottomTamper) {
+            this.setBottomTamper(this.level === 0, { emit: false });
+        }
         return this;
     }
 
-    setTimings({ startDelayMs, stepIntervalMs } = {}) {
-        if (typeof startDelayMs === 'number') this.startDelayMs = startDelayMs;
+    setTimings({ stepIntervalMs } = {}) {
         if (typeof stepIntervalMs === 'number') this.stepIntervalMs = stepIntervalMs;
         return this;
     }
@@ -129,13 +136,15 @@ class Lift extends BaseHardwareUnit {
         this.proxy.inject(this.channels.liftTopTamper, LIFT_CONSTANTS.LIFT_BOTTOM_TAMPER_ON, { emit: true });
     }
 
-    async pulseLevelSensor(pulseWidthMs = 15) {
+    async pulseLevelSensor(pulseWidthMs = 15, signal) {
         this.setLevelSensor(false, { emit: true });
         this.setLevelSensor(true, { emit: true });
         if (pulseWidthMs > 0) {
-            await this._delay(pulseWidthMs);
+            const completed = await this._delay(pulseWidthMs, signal);
+            if (!completed) return false;
         }
         this.setLevelSensor(false, { emit: true });
+        return true;
     }
 
     /**
@@ -149,6 +158,7 @@ class Lift extends BaseHardwareUnit {
 
         this.motorListenerOff = this.proxy.onSet(this.channels.liftMotorCtrl, (cmd) => {
             if (cmd === 'UP' || cmd === 'DOWN') {
+                this._cancelMove();
                 if (cmd === 'UP') {
                     this.setBottomTamper(false, { emit: true });
                 }
@@ -167,6 +177,7 @@ class Lift extends BaseHardwareUnit {
                 this.setCurrent(this.CURR.workOk);
                 onStartMove?.(cmd);
             } else if (cmd === 'STOP') {
+                this._cancelMove();
                 this.elevating = false;
                 this.setCurrent(this.stuckOnStop ? this.CURR.workOk : this.CURR.idle);
             }
@@ -183,32 +194,35 @@ class Lift extends BaseHardwareUnit {
     simulateTravel({
         stepsCount = Infinity,
         reachBottom = !Number.isFinite(stepsCount),
-        startDelayMs = this.startDelayMs,
         stepIntervalMs = this.stepIntervalMs,
     } = {}) {
         const isReactive = !Number.isFinite(stepsCount);
         return this.attachMotorBehavior({
             onStartMove: async (cmd) => {
-                await this._delay(startDelayMs);
+                this._cancelMove();
+                this._moveController = new AbortController();
+                const { signal } = this._moveController;
 
-                for (let i = 0; i < stepsCount && this.isLiftMoving(cmd); i++) {
+                for (let i = 0; i < stepsCount && !signal.aborted && this.isLiftMoving(cmd); i++) {
+                    if (!(await this._delay(stepIntervalMs, signal))) return;
+                    if (signal.aborted || !this.isLiftMoving(cmd)) return;
+
                     if (!this.suppressLevelSensor) {
                         if (cmd === 'UP') {
                             this.level++;
-                            await this.pulseLevelSensor(10);
+                            if (!(await this.pulseLevelSensor(10, signal))) return;
                         } else if (cmd === 'DOWN') {
                             this.level = Math.max(0, this.level - 1);
                             if (isReactive && this.level === 0 && reachBottom) {
                                 this.setBottomTamper(true, { emit: true });
                                 return;
                             }
-                            await this.pulseLevelSensor(10);
+                            if (!(await this.pulseLevelSensor(10, signal))) return;
                         }
                     }
-                    await this._delay(stepIntervalMs);
                 }
 
-                if (!isReactive && reachBottom && cmd === 'DOWN' && this.isLiftMoving(cmd)) {
+                if (!isReactive && reachBottom && cmd === 'DOWN' && !signal.aborted && this.isLiftMoving(cmd)) {
                     this.setBottomTamper(true, { emit: true });
                 }
             },
@@ -226,6 +240,7 @@ class Lift extends BaseHardwareUnit {
     }
 
     cleanup() {
+        this._cancelMove();
         if (this.motorListenerOff) {
             this.motorListenerOff();
             this.motorListenerOff = null;

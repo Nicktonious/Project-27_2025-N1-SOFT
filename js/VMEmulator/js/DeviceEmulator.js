@@ -1,4 +1,4 @@
-const { BOX_CONSTANTS } = require('./constants.js');
+const { BOX_CONSTANTS, LIFT_CONSTANTS } = require('./constants.js');
 const { Lift } = require('../hardware/Lift.js');
 const { SpiralSection } = require('./sections/SpiralSection.js');
 const { CellSection } = require('./sections/CellSection.js');
@@ -44,8 +44,7 @@ function normalizeChannels(channels) {
 }
 
 const DEFAULT_SIM_FLAGS = {
-    liftStartDelayMs: 40,
-    liftStepIntervalMs: 30,
+    liftStepIntervalMs: LIFT_CONSTANTS.ELEVATE_NEXT_AVG_TIME,
     spiralFirstPulseDelayMs: 880,
     boxOpenDelayMs: 60,
     boxHoldOpenMs: 360,
@@ -61,6 +60,11 @@ const DEFAULT_SIM_FLAGS = {
     suppressTamperPulse: false,
     suppressBoxOpen: false,
     initialLiftLevel: 0,
+    keyLeakOnGnd: false,
+    keyStuckOnOff: false,
+    autoUnlockDoor: true,
+    cellUnlockDelayMs: 50,
+    cellAutoCloseAfterMs: null,
 };
 
 /**
@@ -73,7 +77,7 @@ class DeviceEmulator {
      * @param {Record<string, any>} params.channels
      * @param {{ rows: number, cols: number }} [params.size={ rows: 8, cols: 12 }]
      */
-    constructor({ ProxyCh, channels, size = { rows: 8, cols: 12 } }) {
+    constructor({ ProxyCh, channels, size = { rows: 8, cols: 12 }, advOpts = {} }) {
         this.proxy = ProxyCh;
         const normalized = normalizeChannels(channels);
         this.ch = normalized;
@@ -102,8 +106,16 @@ class DeviceEmulator {
                 proxy: this.proxy,
                 channels: normalized.cellChannels,
                 size: this.size,
+                advOpts,
             });
         }
+    }
+
+    /**
+     * Активное матричное устройство секции (`SpiralSection` или `CellSection`), реализующее `IMatrixCtrlDevice`.
+     */
+    get matrixDevice() {
+        return this.spiralSection ?? this.cellSection ?? null;
     }
 
     _delay(ms) {
@@ -156,22 +168,36 @@ class DeviceEmulator {
                 .setShortCircuit(f.liftShortOnStart)
                 .setSuppressLevelSensor(f.suppressLevelSensor)
                 .setTimings({
-                    startDelayMs: f.liftStartDelayMs,
                     stepIntervalMs: f.liftStepIntervalMs,
                 });
         }
 
-        if (this.spiralSection) {
-            this.spiralSection
+        if (this.matrixDevice) {
+            this.matrixDevice
                 .setPower(!f.spiralNoPower)
                 .setShortCircuit(f.spiralShortOnStep1)
                 .setNoPowerTargets(f.spiralNoPowerTargets)
                 .setShortTargets(f.spiralShortTargets)
+                .setKeyLeakOnGnd(f.keyLeakOnGnd)
+                .setKeyStuckOnOff(f.keyStuckOnOff);
+        }
+
+        if (this.spiralSection) {
+            this.spiralSection
                 .setSilentAck(f.silentAck)
                 .setDriverError(f.driverError)
                 .setSuppressTamperPulse(f.suppressTamperPulse)
                 .setTimings({
                     firstPulseDelayMs: f.spiralFirstPulseDelayMs,
+                });
+        }
+
+        if (this.cellSection) {
+            this.cellSection
+                .setAutoUnlockDoor(f.autoUnlockDoor)
+                .setTimings({
+                    unlockDelayMs: f.cellUnlockDelayMs,
+                    autoCloseAfterMs: f.cellAutoCloseAfterMs,
                 });
         }
 
@@ -187,7 +213,7 @@ class DeviceEmulator {
         this.configure({ initialLiftLevel: opts.initialLiftLevel ?? 0, ...opts });
 
         this.lift?.simulateTravel();
-        this.spiralSection?.simulateRotations();
+        this.matrixDevice?.simulate();
 
         if (this._boxListenerOff) {
             this._boxListenerOff();

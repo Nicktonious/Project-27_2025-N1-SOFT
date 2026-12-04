@@ -364,6 +364,14 @@ class SpiralSection extends BaseHardwareUnit {
     }
 
     /**
+     * Единый полиморфный метод запуска симуляции (`IMatrixCtrlDevice`).
+     * @param {Parameters<SpiralSection['simulateRotations']>[0]} [opts]
+     */
+    simulate(opts) {
+        return this.simulateRotations(opts);
+    }
+
+    /**
      * Возвращает текущие показания каналов тока и напряжения секции.
      * @returns {{ current: unknown, voltage: unknown }}
      */
