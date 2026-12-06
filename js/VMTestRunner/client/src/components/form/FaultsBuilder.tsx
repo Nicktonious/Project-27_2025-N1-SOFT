@@ -1,7 +1,6 @@
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
-import { findTargetSection } from '@shared/channels.ts';
+import { extractSectionChannelEntries, findTargetSection } from '@shared/channels.ts';
 import type { TestScenarioInput } from '@shared/scenario.schema.ts';
-import { extractSectionChannelEntries } from '../../utils/channels.ts';
 import { Accordion } from '../ui/Accordion.tsx';
 import { Button } from '../ui/Button.tsx';
 import { FaultRuleCard } from './FaultRuleCard.tsx';
@@ -12,8 +11,8 @@ export function FaultsBuilder() {
     const { fields, append, remove } = useFieldArray({ control, name: 'faults' });
 
     const faults = useWatch({ control, name: 'faults' }) ?? [];
-    const machineConfig = useWatch({ control, name: 'machineConfig' }) as Record<string, unknown> | undefined;
-    const sectionId = useWatch({ control, name: 'section.id' });
+    const machineConfig = useWatch({ control, name: 'machineConfig' });
+    const sectionId = useWatch({ control, name: 'sectionId' });
 
     const targetSection = findTargetSection(machineConfig, sectionId);
     const channelEntries = extractSectionChannelEntries(machineConfig, sectionId);

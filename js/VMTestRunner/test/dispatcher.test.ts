@@ -1,45 +1,16 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { ZodError } from 'zod';
 import type * as SpiralFixtureType from '#js/srvSpiralSection/test/fixtures/spiralSection.fixture.js';
-import type { MachineConfig } from '#js/srvStatesController/ts/IMachineConfig.ts';
 
-import { ScenarioRunner } from '../server/js/ScenarioRunner.js';
 import { createApiServer } from '../server/js/apiServer.js';
-import { parseScenario, type TestScenarioInput } from '../shared/scenario.schema.js';
 import { HMI_PRESETS } from '../server/js/presets.js';
+import { ScenarioRunner } from '../server/js/ScenarioRunner.js';
+import { parseScenario } from '../shared/scenario.schema.js';
 
 const { createSpiralMachineConfig } = require(
     '#js/srvSpiralSection/test/fixtures/spiralSection.fixture.js'
 ) as typeof SpiralFixtureType;
-
-function resolvePathInChannels(channels: Record<string, unknown>, pathOrName: string): string {
-    if (!pathOrName.includes('.')) return pathOrName;
-    let curr: unknown = channels;
-    for (const part of pathOrName.split('.')) {
-        curr = curr && typeof curr === 'object' ? (curr as Record<string, unknown>)[part] : undefined;
-    }
-    return typeof curr === 'string' && curr ? curr : pathOrName;
-}
-
-function withConfig(preset: TestScenarioInput, config: MachineConfig): TestScenarioInput {
-    const ch = config.Sections[0].Channels as unknown as Record<string, unknown>;
-    return {
-        ...preset,
-        machineConfig: config as unknown as Record<string, unknown>,
-        faults: preset.faults?.map((rule) => ({
-            ...rule,
-            when:
-                rule.when?.type === 'onChannelSet'
-                    ? { ...rule.when, channel: resolvePathInChannels(ch, rule.when.channel) }
-                    : rule.when,
-            action:
-                rule.action.type === 'injectChannel'
-                    ? { ...rule.action, channel: resolvePathInChannels(ch, rule.action.channel) }
-                    : rule.action,
-        })),
-    };
-}
 
 describe('HMI JSON-диспетчер сценариев (ScenarioSchema, FaultDispatcher, ScenarioRunner)', () => {
     const baseConfig = createSpiralMachineConfig({ id: '1', rows: 8, cols: 12, powerBus: 'BUS-1' });
@@ -48,7 +19,8 @@ describe('HMI JSON-диспетчер сценариев (ScenarioSchema, FaultD
         assert.throws(
             () =>
                 parseScenario({
-                    section: { rows: 4, cols: 4 },
+                    machineConfig: baseConfig,
+                    sectionId: '1',
                     order: {
                         command: 'GetItem',
                         cells: [{ row: 9, column: 0, quantity: 1 }],
@@ -70,7 +42,7 @@ describe('HMI JSON-диспетчер сценариев (ScenarioSchema, FaultD
         const events: string[] = [];
         runner.on('timeline', (ev: { kind: string }) => events.push(ev.kind));
 
-        const report = await runner.run(withConfig(HMI_PRESETS.test1_1, baseConfig));
+        const report = await runner.run(HMI_PRESETS.test1_1, { config: baseConfig });
 
         assert.equal(report.aborted, false);
         assert.equal(report.timedOut, false);
@@ -83,34 +55,32 @@ describe('HMI JSON-диспетчер сценариев (ScenarioSchema, FaultD
     it('отклоняет транзакцию при открытой двери до старта (atStart Door.Sensor = 0)', async () => {
         const runner = new ScenarioRunner();
         const report = await runner.run(
-            withConfig(
-                {
-                    name: 'Открытая дверь со старта',
-                    section: { id: '1', rows: 8, cols: 12, powerBus: 'BUS-1' },
-                    order: { command: 'GetItem', cells: [{ row: 1, column: 0, quantity: 1 }] },
-                    faults: [
-                        {
-                            id: 'door-open-at-start',
-                            mode: 'atStart',
-                            action: { type: 'injectChannel', channel: 'Door.Sensor', value: 0 },
-                        },
-                    ],
-                    timeoutMs: 5000,
-                },
-                baseConfig
-            )
+            {
+                name: 'Открытая дверь со старта',
+                sectionId: '1',
+                order: { command: 'GetItem', cells: [{ row: 1, column: 0, quantity: 1 }] },
+                faults: [
+                    {
+                        id: 'door-open-at-start',
+                        mode: 'atStart',
+                        action: { type: 'injectChannel', channel: 'Door.Sensor', value: 0 },
+                    },
+                ],
+                timeoutMs: 5000,
+            },
+            { config: baseConfig }
         );
-        const states = report.states as { Sections: Array<{ ID: string }>; Global: { Name: string } };
+        const firstSection = report.states.Sections[0] as { ID?: string };
 
-        assert.equal(states.Global.Name, 'TestMachine');
-        assert.equal(states.Sections[0].ID, '1');
+        assert.equal(report.states.Global.Name, 'TestMachine');
+        assert.equal(firstSection.ID, '1');
         assert.equal(report.triggeredFaults[0].id, 'door-open-at-start');
         assert.ok(report.responses.some((r) => r.Response.Result === 'FAIL'));
     });
 
     it('выполняет пресет test4_1 (открытие двери при движении лифта)', async () => {
         const runner = new ScenarioRunner();
-        const report = await runner.run(withConfig(HMI_PRESETS.test4_1, baseConfig));
+        const report = await runner.run(HMI_PRESETS.test4_1, { config: baseConfig });
 
         assert.equal(report.triggeredFaults.length, 1);
         assert.equal(report.triggeredFaults[0].id, 'open-door-during-lift');
@@ -121,22 +91,20 @@ describe('HMI JSON-диспетчер сценариев (ScenarioSchema, FaultD
     it('обрабатывает silentAck матрицы (таймаут драйвера — без ложного OK)', async () => {
         const runner = new ScenarioRunner();
         const report = await runner.run(
-            withConfig(
-                {
-                    name: 'Таймаут матрицы',
-                    section: { id: '1', rows: 8, cols: 12, powerBus: 'BUS-1' },
-                    order: { command: 'GetItem', cells: [{ row: 2, column: 2, quantity: 1 }] },
-                    faults: [
-                        {
-                            id: 'silent-ack-at-start',
-                            mode: 'atStart',
-                            action: { type: 'patchEmulator', patch: { silentAck: true } },
-                        },
-                    ],
-                    timeoutMs: 8000,
-                },
-                baseConfig
-            )
+            {
+                name: 'Таймаут матрицы',
+                sectionId: '1',
+                order: { command: 'GetItem', cells: [{ row: 2, column: 2, quantity: 1 }] },
+                faults: [
+                    {
+                        id: 'silent-ack-at-start',
+                        mode: 'atStart',
+                        action: { type: 'patchEmulator', patch: { silentAck: true } },
+                    },
+                ],
+                timeoutMs: 8000,
+            },
+            { config: baseConfig }
         );
 
         assert.equal(report.responses.some((r) => r.Response.Result === 'OK'), false);
@@ -148,7 +116,7 @@ describe('HMI JSON-диспетчер сценариев (ScenarioSchema, FaultD
         const runPromise = runner.run(
             {
                 name: 'Тест abort',
-                section: { id: '1', rows: 8, cols: 12 },
+                sectionId: '1',
                 order: {
                     command: 'GetItem',
                     cells: [{ row: 3, column: 1, quantity: 1 }],
@@ -172,8 +140,7 @@ describe('HMI JSON-диспетчер сценариев (ScenarioSchema, FaultD
         const report = await runPromise;
         assert.equal(report.aborted, true);
         assert.ok(report.triggeredFaults.some((f) => f.id === 'bus-drop'));
-        const states = report.states as { Sections: Array<{ Door: string }> };
-        assert.equal(states.Sections[0].Door, 'OPEN');
+        assert.equal(report.states.Sections[0].Door, 'OPEN');
     });
 
     it('Fastify API запускает прогон (POST /api/runs), отдаёт статус и прерывает (POST /api/runs/:id/abort)', async () => {
@@ -183,8 +150,7 @@ describe('HMI JSON-диспетчер сценариев (ScenarioSchema, FaultD
                 method: 'POST',
                 url: '/api/runs',
                 payload: {
-                    sectionType: 'SPIRAL',
-                    scenario: withConfig(HMI_PRESETS.test1_1, baseConfig),
+                    scenario: { ...HMI_PRESETS.test1_1, machineConfig: baseConfig },
                 },
             });
             assert.equal(startRes.statusCode, 202);

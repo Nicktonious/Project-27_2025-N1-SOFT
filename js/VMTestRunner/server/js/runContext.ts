@@ -5,6 +5,8 @@ import type StatesControllerType from '#js/srvStatesController/js/srvSectionStat
 import type { MachineConfig, SectionConfig } from '#js/srvStatesController/ts/IMachineConfig.ts';
 import type { DeviceEmulator as DeviceEmulatorType } from '#js/VMEmulator/index.js';
 import type { ProxyChannelStub as ProxyChannelStubType } from '#root/tests/helpers/ProxyChannelStub.js';
+import { isSupportedSectionType } from '../../shared/api.contract.js';
+import { findTargetSection } from '../../shared/channels.js';
 import { applyDeepPatch } from '../../shared/patch.js';
 import type { FacadeResponseItem, NormalizedScenario } from '../../shared/scenario.schema.js';
 import type { PushTimelineEvent } from './ReportBuilder.js';
@@ -45,35 +47,32 @@ export interface SectionRunnerFacade {
 
 export interface ScenarioRunOptions {
     config?: MachineConfig;
-    statesController?: StatesControllerType;
 }
 
 export function resolveMachineAndSectionConfig(
     scenario: NormalizedScenario,
     opts: ScenarioRunOptions
 ): { config: MachineConfig; secConf: SectionConfig } {
-    const config =
-        opts.statesController?.Machine.Config ??
-        opts.config ??
-        (scenario.machineConfig as MachineConfig | undefined);
+    const config = opts.config ?? scenario.machineConfig;
     if (!config) {
-        throw new Error('MachineConfig обязателен для запуска сценария (должен поступать сверху).');
+        throw new Error('MachineConfig обязателен для запуска сценария.');
     }
-    const secConf = config.Sections.find((s) => String(s.ID) === String(scenario.section.id)) ?? config.Sections[0];
+    const secConf = findTargetSection(config, scenario.sectionId);
     if (!secConf) {
         throw new Error('В MachineConfig не найдено ни одной секции.');
+    }
+    if (!isSupportedSectionType(secConf.Type)) {
+        throw new Error(`Секция типа "${secConf.Type}" не поддерживается.`);
     }
     return { config, secConf };
 }
 
 export function createStatesController(
     config: MachineConfig,
-    statesOverride?: Record<string, unknown>,
-    existing?: StatesControllerType
+    statesOverride?: Record<string, unknown>
 ): StatesControllerType {
-    if (existing) return existing;
     const sections = (config.Sections ?? []).map((secConf) => {
-        if (String(secConf.Type) === 'POST') {
+        if (secConf.Type === 'POST') {
             const secState = new BaseSectionState({ ...secConf, IOList: [] });
             secState.ID = secConf.ID;
             return secState;
@@ -97,7 +96,7 @@ export function createEmulatorEnv(
     channelsPatch: Record<string, unknown>
 ): { stub: ProxyChannelStubType; emu: DeviceEmulatorType } {
     const stub = new ProxyChannelStub();
-    const isPost = String(secConf.Type) === 'POST';
+    const isPost = secConf.Type === 'POST';
     const postParams = isPost ? buildPostomatParams(secConf) : null;
     const emu = new DeviceEmulator({
         ProxyCh: stub,
@@ -118,7 +117,7 @@ export function createFacadeEnv(
     pushEvent: PushTimelineEvent,
     emulatorOpts?: { boxUnlockTimeoutSec?: number }
 ): SectionRunnerFacade {
-    if (String(secConf.Type) === 'POST') {
+    if (secConf.Type === 'POST') {
         const sectionState =
             statesController.Machine.States.Sections.find((s) => String(s.ID) === String(secConf.ID)) ??
             statesController.Machine.States.Sections[0];

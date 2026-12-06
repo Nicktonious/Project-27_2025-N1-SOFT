@@ -6,3 +6,21 @@
 "System Volume Information"
 node_modules
 00__raw
+
+js/srvSpiralSection/js/app/
+
+js/srvSpiralSection/js/srvSpiralSectionStates.js
+js/srvStatesController/js/srvBaseSectionState.js
+js/srvStatesController/js/srvMQTTPortService.js
+js/srvStatesController/js/srvReactiveProxy.js
+js/srvStatesController/js/srvSectionStateController.js
+js/srvStatesController/js/srvStatesDesc.js
+js/srvStatesController/ts/IBaseSectionStates.js
+js/srvStatesController/ts/IGlobalMonitoring.js
+js/srvStatesController/ts/IGlobalStates.js
+js/srvStatesController/ts/IMachineConfig.js
+js/srvStatesController/ts/ISpiralSectionStates.js
+js/srvStatesController/js/app/srvStateController.test.js
+js/srvStatesController/js/app/srvStateControllerInterval.test.js
+js/srvStatesController/js/app/srvStateControllerLight.test.js
+# *.test.js

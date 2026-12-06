@@ -1,6 +1,6 @@
 import { useFormContext } from 'react-hook-form';
 import type { TestScenarioInput } from '@shared/scenario.schema.ts';
-import { optionalNumberField } from '../../utils/sectionForm.ts';
+import { optionalNumberField } from '../../utils/jsonValue.ts';
 import { Accordion } from '../ui/Accordion.tsx';
 import { Input } from '../ui/Input.tsx';
 import styles from './FormLayout.module.css';

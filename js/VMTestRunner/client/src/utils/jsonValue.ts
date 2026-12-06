@@ -26,3 +26,10 @@ export function formatDynamicValue(val: unknown): string {
     if (typeof val === 'string') return val;
     return JSON.stringify(val);
 }
+
+/**
+ * Опция register для необязательных числовых полей формы.
+ */
+export const optionalNumberField = {
+    setValueAs: (v: unknown) => (v === '' || v === undefined ? undefined : Number(v)),
+};

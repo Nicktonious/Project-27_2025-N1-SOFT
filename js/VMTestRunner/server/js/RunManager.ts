@@ -1,18 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { EventEmitter2 } from 'eventemitter2';
-import type { RunStatus, RunStatusResponse, SectionType } from '../../shared/api.contract.js';
-import {
-    parseScenario,
-    type ChannelChangeEvent,
-    type ScenarioReport,
-    type TestScenarioInput,
-    type TimelineEvent,
+import type { RunStatus, RunStatusResponse } from '../../shared/api.contract.js';
+import type {
+    ChannelChangeEvent,
+    ScenarioReport,
+    TestScenarioInput,
+    TimelineEvent,
 } from '../../shared/scenario.schema.js';
-import { ScenarioRunner } from './ScenarioRunner.js';
+import { prepareScenario, ScenarioRunner } from './ScenarioRunner.js';
 
 export interface RunRecord {
     runId: string;
-    sectionType: SectionType;
     status: RunStatus;
     runner: ScenarioRunner;
     emitter: EventEmitter2;
@@ -23,7 +21,6 @@ export interface RunRecord {
 }
 
 const MAX_RUN_HISTORY = 50;
-const SUPPORTED_SECTION_TYPES = new Set<SectionType>(['SPIRAL', 'POST']);
 
 /**
  * Управляет запуском и состоянием тестовых прогонов ScenarioRunner.
@@ -31,18 +28,14 @@ const SUPPORTED_SECTION_TYPES = new Set<SectionType>(['SPIRAL', 'POST']);
 export class RunManager {
     private readonly runs = new Map<string, RunRecord>();
 
-    startRun(sectionType: SectionType, scenario: TestScenarioInput): RunRecord {
-        if (!SUPPORTED_SECTION_TYPES.has(sectionType)) {
-            throw new Error(`Секция типа "${sectionType}" не поддерживается.`);
-        }
-        parseScenario(scenario);
+    startRun(scenario: TestScenarioInput): RunRecord {
+        const prepared = prepareScenario(scenario);
 
         const runId = randomUUID().slice(0, 8);
         const runner = new ScenarioRunner();
         const emitter = new EventEmitter2();
         const record: RunRecord = {
             runId,
-            sectionType,
             status: 'RUNNING',
             runner,
             emitter,
@@ -63,7 +56,7 @@ export class RunManager {
         });
 
         runner
-            .run(scenario)
+            .runPrepared(prepared)
             .then((report) => {
                 record.report = report;
                 record.status = report.aborted ? 'ABORTED' : report.timedOut ? 'TIMED_OUT' : 'COMPLETED';

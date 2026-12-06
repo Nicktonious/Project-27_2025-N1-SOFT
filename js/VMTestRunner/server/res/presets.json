@@ -2,7 +2,7 @@
   "test1_1": {
     "name": "Тест 1.1 — Штатная выдача (95, 53, 28, 5)",
     "description": "Попытка выдачи из ячеек 95 (стр. 8), 53 (стр. 5), 28 (стр. 3), 5 (стр. 1) по 1 шт. Все выдачи успешны.",
-    "section": { "id": "0", "rows": 8, "cols": 12, "powerBus": "BUS-1" },
+    "sectionId": "0",
     "order": {
       "command": "GetItem",
       "cells": [
@@ -17,7 +17,7 @@
   "test1_2": {
     "name": "Тест 1.2 — Штатная выдача с количеством (90, 52x3, 33, 11)",
     "description": "Попытка выдачи из ячеек 90 (1 шт.), 52 (3 шт.), 33 (1 шт.), 11 (1 шт.). Все выдачи успешны.",
-    "section": { "id": "0", "rows": 8, "cols": 12, "powerBus": "BUS-1" },
+    "sectionId": "0",
     "order": {
       "command": "GetItem",
       "cells": [
@@ -32,7 +32,7 @@
   "test2_1": {
     "name": "Тест 2.1 — Нет питания моторов в ячейках 7 и 12 (ACTUATOR_NO_POWER)",
     "description": "Ячейки 4 (x3), 7 (x3), 12 (x1). Ячейка 4 успешна, ячейки 7 и 12 проваливаются с ACTUATOR_NO_POWER.",
-    "section": { "id": "0", "rows": 8, "cols": 12, "powerBus": "BUS-1" },
+    "sectionId": "0",
     "order": {
       "command": "GetItem",
       "cells": [
@@ -54,7 +54,7 @@
   "test2_2": {
     "name": "Тест 2.2 — Отключение питания лифта после первой выдачи (LIFT_NO_POWER)",
     "description": "Ячейки 90 (стр. 8), 30 (стр. 3). После первой выдачи отключается питание лифта — все ячейки FAIL, LIFT_NO_POWER.",
-    "section": { "id": "0", "rows": 8, "cols": 12, "powerBus": "BUS-1" },
+    "sectionId": "0",
     "order": {
       "command": "GetItem",
       "cells": [
@@ -77,7 +77,7 @@
   "test3_1": {
     "name": "Тест 3.1 — КЗ на шине/лифте после первой выдачи (LIFT_SHORT_CIRCUIT)",
     "description": "Ячейки 90, 52, 31, 30. После первой выдачи замыкается питание секции — все ячейки FAIL, LIFT_SHORT_CIRCUIT.",
-    "section": { "id": "0", "rows": 8, "cols": 12, "powerBus": "BUS-1" },
+    "sectionId": "0",
     "order": {
       "command": "GetItem",
       "cells": [
@@ -102,7 +102,7 @@
   "test3_2": {
     "name": "Тест 3.2 — КЗ во время второй выдачи (ACTUATOR_SHORT_CIRCUIT)",
     "description": "Ячейки 52, 5, 8. Ячейка 52 успешна, во время второй выдачи вызывается КЗ (ACTUATOR_SHORT_CIRCUIT), затем ИП восстанавливается.",
-    "section": { "id": "0", "rows": 8, "cols": 12, "powerBus": "BUS-1" },
+    "sectionId": "0",
     "order": {
       "command": "GetItem",
       "cells": [
@@ -124,7 +124,7 @@
   "test4_1": {
     "name": "Тест 4.1 — Открытие двери при движении лифта",
     "description": "Ячейки 28, 18, 16. Открытие двери при движении лифта прерывает операцию — провал по всем ячейкам.",
-    "section": { "id": "0", "rows": 8, "cols": 12, "powerBus": "BUS-1" },
+    "sectionId": "0",
     "order": {
       "command": "GetItem",
       "cells": [
@@ -148,7 +148,7 @@
   "test4_2": {
     "name": "Тест 4.2 — Открытие двери при повороте спирали",
     "description": "Ячейки 28, 16, 18. Открытие двери при вращении спирали прерывает операцию — провал по всем ячейкам.",
-    "section": { "id": "0", "rows": 8, "cols": 12, "powerBus": "BUS-1" },
+    "sectionId": "0",
     "order": {
       "command": "GetItem",
       "cells": [
@@ -172,7 +172,7 @@
   "cell_test1_1": {
     "name": "Постамат 1.1 — Штатное открытие ячеек (0,0 и 1,2)",
     "description": "Последовательное открытие двух ячеек постамата с автозакрытием дверцы клиентом. Все выдачи успешны.",
-    "section": { "id": "1", "rows": 10, "cols": 5, "powerBus": "BUS-4" },
+    "sectionId": "1",
     "order": {
       "command": "GetItem",
       "cells": [
@@ -189,7 +189,7 @@
   "cell_test2_1": {
     "name": "Постамат 2.1 — Ячейка уже открыта до старта (ERR_TAMPER)",
     "description": "Ячейка (0,0) закрыта (OK), ячейка (0,1) открыта до старта (tamper=0 -> FAIL).",
-    "section": { "id": "1", "rows": 10, "cols": 5, "powerBus": "BUS-4" },
+    "sectionId": "1",
     "order": {
       "command": "GetItem",
       "cells": [
@@ -214,7 +214,7 @@
   "cell_test3_2": {
     "name": "Постамат 3.2 — Перегрузка/КЗ соленоида на Step 2 (OVERLOAD_I)",
     "description": "Ячейка (0,0) открывается штатно (OK), на ячейке (0,1) имитируется КЗ соленоида >4.5А (FAIL).",
-    "section": { "id": "1", "rows": 10, "cols": 5, "powerBus": "BUS-4" },
+    "sectionId": "1",
     "order": {
       "command": "GetItem",
       "cells": [

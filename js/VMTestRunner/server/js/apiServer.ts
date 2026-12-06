@@ -30,12 +30,12 @@ export function createApiServer(): FastifyInstance {
     });
 
     app.post<{ Body: Partial<StartRunRequest> }>('/api/runs', async (request, reply) => {
-        const { sectionType, scenario } = request.body ?? {};
-        if (!sectionType || !scenario) {
-            return reply.code(400).send({ error: 'Ожидается { sectionType, scenario }' });
+        const { scenario } = request.body ?? {};
+        if (!scenario) {
+            return reply.code(400).send({ error: 'Ожидается { scenario }' });
         }
         try {
-            const record = runManager.startRun(sectionType, scenario);
+            const record = runManager.startRun(scenario);
             return reply.code(202).send({ runId: record.runId, status: record.status });
         } catch (err) {
             return reply.code(400).send({

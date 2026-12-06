@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import type { GlobalStates } from '../../srvStatesController/ts/IGlobalStates.js';
+import type { MachineConfig, SectionConfig } from '../../srvStatesController/ts/IMachineConfig.js';
+
+export type { GlobalStates, MachineConfig, SectionConfig };
 
 const OrderCellSchema = z.object({
     row: z.number().int().min(0),
@@ -102,20 +106,18 @@ const FaultRuleSchema = z
         }
     });
 
+const MachineConfigRefSchema = z.custom<MachineConfig>(
+    (val) => val !== null && typeof val === 'object' && !Array.isArray(val),
+    { message: 'Ожидается объект MachineConfig' }
+);
+
 export const TestScenarioSchema = z
     .object({
         name: z.string().trim().min(1).default('Безымянный сценарий'),
         description: z.string().default(''),
-        machineConfig: z.record(z.string(), z.unknown()).optional(),
+        machineConfig: MachineConfigRefSchema.optional(),
         statesOverride: z.record(z.string(), z.unknown()).optional(),
-        section: z
-            .object({
-                id: z.string().default('1'),
-                rows: z.number().int().min(1).max(20).default(4),
-                cols: z.number().int().min(1).max(20).default(4),
-                powerBus: z.string().default('BUS-1'),
-            })
-            .prefault({}),
+        sectionId: z.string().min(1).default('0'),
         channelsPatch: z.record(z.string(), z.unknown()).default({}),
         emulator: EmulatorConfigSchema,
         order: OrderSchema,
@@ -123,20 +125,25 @@ export const TestScenarioSchema = z
         timeoutMs: z.number().min(100).default(15000),
     })
     .superRefine((val, ctx) => {
+        const sections = val.machineConfig?.Sections;
+        if (!Array.isArray(sections) || sections.length === 0) return;
+        const sec = sections.find((s) => String(s.ID) === String(val.sectionId)) ?? sections[0];
+        if (!sec) return;
+
         if (val.order.command === 'GetItem' || val.order.command === 'RotateSpiral') {
             val.order.cells.forEach((cell, idx) => {
-                if (cell.row >= val.section.rows) {
+                if (cell.row >= sec.Rows) {
                     ctx.addIssue({
                         code: 'custom',
                         path: ['order', 'cells', idx, 'row'],
-                        message: `row=${cell.row} выходит за пределы section.rows=${val.section.rows}`,
+                        message: `row=${cell.row} выходит за пределы Rows=${sec.Rows} секции #${sec.ID}`,
                     });
                 }
-                if (cell.column >= val.section.cols) {
+                if (cell.column >= sec.Cols) {
                     ctx.addIssue({
                         code: 'custom',
                         path: ['order', 'cells', idx, 'column'],
-                        message: `column=${cell.column} выходит за пределы section.cols=${val.section.cols}`,
+                        message: `column=${cell.column} выходит за пределы Cols=${sec.Cols} секции #${sec.ID}`,
                     });
                 }
             });
@@ -169,7 +176,7 @@ export interface FacadeResponseItem {
         ParentID: string;
         Timestamp: number;
         Target: string;
-        Cell: { row: number; column: number, expectedResult?: 'OK' | 'FAIL' } | null;
+        Cell: { row: number; column: number; expectedResult?: 'OK' | 'FAIL' } | null;
         Result: 'OK' | 'FAIL';
     };
 }
@@ -183,16 +190,13 @@ export interface ScenarioReport {
     responses: FacadeResponseItem[];
     triggeredFaults: Array<{ id: string; triggeredAtMs: number; actionType: string }>;
     timeline: TimelineEvent[];
-    states: unknown;
+    states: GlobalStates;
     channelHistoryCount: {
         set: number;
         get: number;
     };
 }
 
-/**
- * Парсит и валидирует JSON-сценарий через Zod, подставляя значения по умолчанию.
- */
 export function parseScenario(raw: unknown): NormalizedScenario {
     return TestScenarioSchema.parse(raw);
 }

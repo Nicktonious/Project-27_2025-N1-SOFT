@@ -203,7 +203,7 @@ export function ResultsPanel({
 
             {report && (
                 <Accordion title="Финальное состояние (StatesController.States)" defaultOpen={false}>
-                    <JsonViewer value={(report.states ?? {}) as Record<string, unknown>} collapsed={1} />
+                    <JsonViewer value={report.states} collapsed={1} />
                 </Accordion>
             )}
         </div>

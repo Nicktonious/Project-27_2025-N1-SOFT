@@ -7,16 +7,16 @@ export interface ChannelEntry {
 }
 
 export function findTargetSection(
-    machineConfig: Partial<MachineConfig> | Record<string, unknown> | undefined,
+    machineConfig: Partial<MachineConfig> | undefined,
     sectionId?: string
 ): SectionConfig | undefined {
-    const sections = (machineConfig as { Sections?: SectionConfig[] } | undefined)?.Sections;
+    const sections = machineConfig?.Sections;
     if (!Array.isArray(sections) || sections.length === 0) return undefined;
-    if (sectionId) {
+    if (sectionId !== undefined) {
         const byId = sections.find((s) => String(s.ID) === String(sectionId));
         if (byId) return byId;
     }
-    return sections.find((s) => s.Type === 'SPIRAL') ?? sections[0];
+    return sections[0];
 }
 
 function collectChannelEntries(node: unknown, prefix: string, out: ChannelEntry[]): void {
@@ -42,7 +42,7 @@ function collectChannelEntries(node: unknown, prefix: string, out: ChannelEntry[
 }
 
 export function extractSectionChannelEntries(
-    machineConfig: Record<string, unknown> | undefined,
+    machineConfig: Partial<MachineConfig> | undefined,
     sectionId?: string
 ): ChannelEntry[] {
     const sec = findTargetSection(machineConfig, sectionId);
@@ -54,7 +54,7 @@ export function extractSectionChannelEntries(
 
 export function resolveChannelFromConfig(
     nameOrPath: string,
-    machineConfig: Record<string, unknown> | undefined,
+    machineConfig: Partial<MachineConfig> | undefined,
     sectionId?: string
 ): string {
     if (!nameOrPath.includes('.')) return nameOrPath;
@@ -72,10 +72,10 @@ export function resolveChannelFromConfig(
 
 export function resolveScenarioChannels(
     scenario: TestScenarioInput,
-    machineConfig: Record<string, unknown> | undefined
+    machineConfig: MachineConfig | undefined
 ): TestScenarioInput {
     if (!machineConfig) return scenario;
-    const sectionId = scenario.section?.id;
+    const sectionId = scenario.sectionId;
 
     const faults = scenario.faults?.map((rule) => {
         const nextWhen =

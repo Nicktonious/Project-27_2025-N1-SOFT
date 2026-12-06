@@ -1,4 +1,15 @@
 import { EventEmitter2 } from 'eventemitter2';
+import { resolveScenarioChannels } from '../../shared/channels.js';
+import {
+    parseScenario,
+    type ChannelChangeEvent,
+    type FacadeResponseItem,
+    type MachineConfig,
+    type NormalizedScenario,
+    type ScenarioReport,
+    type SectionConfig,
+    type TestScenarioInput,
+} from '../../shared/scenario.schema.js';
 import { FaultDispatcher } from './FaultDispatcher.js';
 import { ScenarioReportBuilder, type PushTimelineEvent } from './ReportBuilder.js';
 import {
@@ -9,19 +20,23 @@ import {
     type ScenarioRunOptions,
     type SectionRunnerFacade,
 } from './runContext.js';
-import { resolveScenarioChannels } from '../../shared/channels.js';
-import {
-    parseScenario,
-    type ChannelChangeEvent,
-    type FacadeResponseItem,
-    type NormalizedScenario,
-    type ScenarioReport,
-    type TestScenarioInput,
-} from '../../shared/scenario.schema.js';
 
 export type { ScenarioRunOptions };
 
 const INIT_SETTLE_MS = 80;
+
+export interface PreparedScenario {
+    scenario: NormalizedScenario;
+    config: MachineConfig;
+    secConf: SectionConfig;
+}
+
+export function prepareScenario(rawScenario: TestScenarioInput, opts: ScenarioRunOptions = {}): PreparedScenario {
+    const configCandidate = opts.config ?? rawScenario.machineConfig;
+    const scenario = parseScenario(resolveScenarioChannels(rawScenario, configCandidate));
+    const { config, secConf } = resolveMachineAndSectionConfig(scenario, opts);
+    return { scenario, config, secConf };
+}
 
 function buildTransactionPayload(order: NormalizedScenario['order'], fallbackId: string): Record<string, unknown> {
     const base = { Command: order.command, ID: order.id ?? fallbackId };
@@ -51,15 +66,13 @@ export class ScenarioRunner extends EventEmitter2 {
     }
 
     async run(rawScenario: TestScenarioInput, opts: ScenarioRunOptions = {}): Promise<ScenarioReport> {
-        this.abortRequested = false;
-        const parsedScenario = parseScenario(rawScenario);
-        const report = new ScenarioReportBuilder(parsedScenario.name, (ev) => this.emit('timeline', ev));
+        return this.runPrepared(prepareScenario(rawScenario, opts));
+    }
 
-        const { config, secConf } = resolveMachineAndSectionConfig(parsedScenario, opts);
-        const scenario = parseScenario(
-            resolveScenarioChannels(parsedScenario, config as unknown as Record<string, unknown>)
-        );
-        const statesController = createStatesController(config, scenario.statesOverride, opts.statesController);
+    async runPrepared({ scenario, config, secConf }: PreparedScenario): Promise<ScenarioReport> {
+        this.abortRequested = false;
+        const report = new ScenarioReportBuilder(scenario.name, (ev) => this.emit('timeline', ev));
+        const statesController = createStatesController(config, scenario.statesOverride);
         const { stub, emu } = createEmulatorEnv(secConf, scenario.channelsPatch);
         const facade = createFacadeEnv(secConf, stub, statesController, report.addEvent, {
             boxUnlockTimeoutSec: scenario.emulator.boxUnlockTimeoutSec,

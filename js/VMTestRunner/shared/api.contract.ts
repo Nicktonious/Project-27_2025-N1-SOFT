@@ -1,19 +1,20 @@
+import type { SectionConfig } from '../../srvStatesController/ts/IMachineConfig.js';
 import type { ScenarioReport, TestScenarioInput } from './scenario.schema.js';
 
-export type SectionType = 'SPIRAL' | 'POST';
+export type SupportedSectionType = Extract<SectionConfig['Type'], 'SPIRAL' | 'POST'>;
+
+export const SECTION_COMMANDS: Record<SupportedSectionType, ReadonlyArray<TestScenarioInput['order']['command']>> = {
+    SPIRAL: ['GetItem', 'SetLiftLevel', 'RotateSpiral', 'OpenDeliveryBox'],
+    POST: ['GetItem'],
+};
+
+export function isSupportedSectionType(type: unknown): type is SupportedSectionType {
+    return type === 'SPIRAL' || type === 'POST';
+}
 
 export type RunStatus = 'IDLE' | 'RUNNING' | 'COMPLETED' | 'ABORTED' | 'TIMED_OUT' | 'ERROR';
 
-export interface SectionMeta {
-    type: SectionType;
-    label: string;
-    supported: boolean;
-    commands: string[];
-    availableChannels: string[];
-}
-
 export interface StartRunRequest {
-    sectionType: SectionType;
     scenario: TestScenarioInput;
 }
 
@@ -24,7 +25,6 @@ export interface StartRunResponse {
 
 export interface RunStatusResponse {
     runId: string;
-    sectionType: SectionType;
     status: RunStatus;
     report: ScenarioReport | null;
     error?: string;
