@@ -70,21 +70,24 @@ class ClassFault {
     }
 }
 
-function isWithinTolerance(x1, x2, delta) {
-    let e = 0.00001;
-    x1 += e;
-    x2 += e;
-    // Проверка на деление на ноль
-    if (x1 === 0) {
-        // Если x1 = 0, то сравниваем абсолютное изменение с 5% от 1 (или можно использовать другой подход)
-        // Вариант 1: считаем, что изменение более чем на 0.05 недопустимо
-        return Math.abs(x2) <= delta;
-        // Вариант 2: если x1 = 0, то любое изменение считается бесконечным процентом
-        // return false;
-    }
-    
-    const percentChange = Math.abs((x2 - x1) / x1) * 100;
-    return percentChange <= delta * 100;
+/**
+ * Проверяет, находятся ли два числа в пределах допустимой погрешности.
+ * * @param {number} a - Первое значение
+ * @param {number} b - Второе значение
+ * @param {number} relTol - Относительный допуск (например, 0.05 для 5%)
+ * @param {number} absTol - Абсолютный допуск (минимальный порог чувствительности, например 0.02)
+ * @returns {boolean}
+ */
+function isWithinTolerance(a, b, relTol = 0.05, absTol = 0.08) {
+    // Быстрая проверка на точное равенство (также обрабатывает Infinity === Infinity)
+    if (a === b) return true;
+
+    const diff = Math.abs(a - b);
+
+    // Вычисляем допустимую погрешность как максимум из абсолютной и относительной
+    const tolerance = Math.max(absTol, relTol * Math.max(Math.abs(a), Math.abs(b)));
+
+    return diff <= tolerance;
 }
 
 class BitMask {
@@ -155,4 +158,46 @@ class BitMask {
     }
 }
 
-module.exports = { createTimer: CreateTimer, ClassFault, isWithinTolerance, BitMask };
+const fs = require('fs');
+
+class BufferedCsvWriter {
+  constructor(filePath) {
+    // Открываем поток на дозапись (флаг 'a' - append). 
+    // Буферизация управляется Node.js автоматически (по умолчанию 64kb)
+    this.stream = fs.createWriteStream(filePath, { flags: 'a', encoding: 'utf8' });
+  }
+
+  write(data) {
+    let line = '';
+
+    if (Array.isArray(data)) {
+      // Преобразуем массив в CSV-строку. Оборачиваем в кавычки значения с запятыми.
+      line = data.map(item => {
+        const str = String(item);
+        return /[,"\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+      }).join(',') + '\n';
+    } else if (typeof data === 'string') {
+      // Если передана готовая строка, просто убеждаемся, что есть перенос на новую строку
+      line = data.endsWith('\n') ? data : data + '\n';
+    } else {
+      throw new Error('Ожидается строка или массив');
+    }
+
+    // Записываем данные в буфер
+    const canWrite = this.stream.write(line);
+
+    // Если буфер переполнен (возвращено false), Node.js сам сбросит его на диск,
+    // но при огромных объемах данных здесь можно реализовать ожидание события 'drain'
+    return canWrite;
+  }
+
+  close() {
+    return new Promise((resolve, reject) => {
+      this.stream.end();
+      this.stream.on('finish', resolve);
+      this.stream.on('error', reject);
+    });
+  }
+}
+
+module.exports = { createTimer: CreateTimer, ClassFault, isWithinTolerance, BitMask, BufferedCsvWriter };
