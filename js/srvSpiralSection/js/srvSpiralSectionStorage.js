@@ -3,7 +3,7 @@ const { createTimer, isWithinTolerance, ClassFault } = require("./srvUtils");
 const { ClassFSM: FSM } = require("./srvFSM");
 const { STORAGE_CONSTANTS, FAULTS, U_TRANSACTIONS, COMMON_CONSTANTS } = require("./SpiralSectionConstants");
 const { SpiralStateAdapter } = require("./srvSpiralStateAdapter");
-const ClassBuffer = require('../../../../HorizonServer/js/srvUtils/js/buffer');
+const ClassBuffer = require('#js/utils/js/buffer');
 
 const MOTOR_RES_MAX_TIME = 1000;
 const TIME_BETWEEN_STEPS = 300;

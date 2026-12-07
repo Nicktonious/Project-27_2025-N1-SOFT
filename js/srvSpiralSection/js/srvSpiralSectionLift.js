@@ -3,7 +3,7 @@ const { createTimer, ClassFault: Fault, isWithinTolerance } = require("./srvUtil
 const { ClassFSM: FSM } = require("./srvFSM");
 const { LIFT_CONSTANTS, FAULTS, STORAGE_CONSTANTS, U_TRANSACTIONS, COMMON_CONSTANTS } = require("./SpiralSectionConstants");
 const { SpiralStateAdapter } = require("./srvSpiralStateAdapter");
-const ClassBuffer = require('../../../../HorizonServer/js/srvUtils/js/buffer');
+const ClassBuffer = require('#js/utils/js/buffer');
 let sleep = require('timers/promises').setTimeout;
 const { LIFT_BOTTOM_TAMPER_ON, 
     LIFT_BOTTOM_TAMPER_DEBOUNCE,
