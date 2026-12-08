@@ -6,6 +6,7 @@ import type * as SpiralFixtureType from '#js/srvSpiralSection/test/fixtures/spir
 import { createApiServer } from '../server/js/apiServer.js';
 import { HMI_PRESETS } from '../server/js/presets.js';
 import { ScenarioRunner } from '../server/js/ScenarioRunner.js';
+import { API_ROUTES, type RunStatusResponse, type StartRunResponse } from '../shared/api.contract.js';
 import { parseScenario } from '../shared/scenario.schema.js';
 
 const { createSpiralMachineConfig } = require(
@@ -148,29 +149,29 @@ describe('HMI JSON-диспетчер сценариев (ScenarioSchema, FaultD
         try {
             const startRes = await app.inject({
                 method: 'POST',
-                url: '/api/runs',
+                url: API_ROUTES.runs,
                 payload: {
                     scenario: { ...HMI_PRESETS.test1_1, machineConfig: baseConfig },
                 },
             });
             assert.equal(startRes.statusCode, 202);
-            const { runId, status } = startRes.json() as { runId: string; status: string };
+            const { runId, status } = startRes.json() as StartRunResponse;
             assert.ok(runId);
             assert.equal(status, 'RUNNING');
 
             const abortRes = await app.inject({
                 method: 'POST',
-                url: `/api/runs/${runId}/abort`,
+                url: API_ROUTES.runAbortUrl(runId),
             });
             assert.equal(abortRes.statusCode, 200);
 
             await new Promise((r) => setTimeout(r, 150));
             const statusRes = await app.inject({
                 method: 'GET',
-                url: `/api/runs/${runId}`,
+                url: API_ROUTES.runByIdUrl(runId),
             });
             assert.equal(statusRes.statusCode, 200);
-            const finalBody = statusRes.json() as { status: string; report: { aborted: boolean } | null };
+            const finalBody = statusRes.json() as RunStatusResponse;
             assert.equal(finalBody.status, 'ABORTED');
             assert.equal(finalBody.report?.aborted, true);
         } finally {

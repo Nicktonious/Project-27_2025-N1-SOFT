@@ -228,7 +228,7 @@
     },
     "faults": [
       {
-        "id": "cell-solenoid-short-target-1",
+        "id": "cell-short-target-1",
         "enabled": true,
         "mode": "atStart",
         "action": { "type": "patchEmulator", "patch": { "spiralShortTargets": [1] } }

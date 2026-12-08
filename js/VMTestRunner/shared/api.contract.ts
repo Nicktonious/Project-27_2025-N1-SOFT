@@ -1,5 +1,26 @@
-import type { SectionConfig } from '../../srvStatesController/ts/IMachineConfig.js';
+import type { GlobalStates } from '../../srvStatesController/ts/IGlobalStates.js';
+import type { MachineConfig, SectionConfig } from '../../srvStatesController/ts/IMachineConfig.js';
 import type { ScenarioReport, TestScenarioInput } from './scenario.schema.js';
+
+export const API_PREFIX = '/api' as const;
+
+export const API_ROUTES = {
+    presets: `${API_PREFIX}/presets`,
+    statesInit: `${API_PREFIX}/states/init`,
+    runs: `${API_PREFIX}/runs`,
+    runById: `${API_PREFIX}/runs/:runId`,
+    runAbort: `${API_PREFIX}/runs/:runId/abort`,
+    runEvents: `${API_PREFIX}/runs/:runId/events`,
+    runByIdUrl: (runId: string) => `${API_PREFIX}/runs/${runId}`,
+    runAbortUrl: (runId: string) => `${API_PREFIX}/runs/${runId}/abort`,
+    runEventsUrl: (runId: string) => `${API_PREFIX}/runs/${runId}/events`,
+} as const;
+
+export const SSE_EVENTS = {
+    TIMELINE: 'timeline',
+    CHANNEL: 'channel',
+    DONE: 'done',
+} as const;
 
 export type SupportedSectionType = Extract<SectionConfig['Type'], 'SPIRAL' | 'POST'>;
 
@@ -33,4 +54,20 @@ export interface RunStatusResponse {
 export interface ApiError {
     error: string;
     details?: unknown;
+}
+
+export type PresetsResponse = Record<string, TestScenarioInput>;
+
+export interface InitStatesRequest {
+    machineConfig: MachineConfig;
+}
+
+export interface InitStatesResponse {
+    states: GlobalStates;
+}
+
+export interface AbortRunResponse {
+    runId: string;
+    aborted: boolean;
+    status: RunStatus;
 }

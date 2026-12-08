@@ -1,27 +1,36 @@
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Fastify, { type FastifyInstance } from 'fastify';
-import type { MachineConfig } from '#js/srvStatesController/ts/IMachineConfig.ts';
-import type { StartRunRequest } from '../../shared/api.contract.js';
+import {
+    API_ROUTES,
+    type AbortRunResponse,
+    type InitStatesRequest,
+    type InitStatesResponse,
+    type StartRunRequest,
+} from '../../shared/api.contract.js';
 import { HMI_PRESETS } from './presets.js';
 import { createStatesController } from './runContext.js';
 import { RunManager } from './RunManager.js';
 import { streamRunEvents } from './sseStream.js';
 
-const PORT = Number(process.env.PORT ?? 3001);
-
 export function createApiServer(): FastifyInstance {
     const app = Fastify({ logger: false });
     const runManager = new RunManager();
 
-    app.get('/api/presets', async () => HMI_PRESETS);
+    app.get(API_ROUTES.presets, async () => HMI_PRESETS);
 
-    app.post<{ Body: { machineConfig?: MachineConfig } }>('/api/states/init', async (request, reply) => {
+    app.post<{ Body: Partial<InitStatesRequest> }>(API_ROUTES.statesInit, async (request, reply) => {
         const machineConfig = request.body?.machineConfig;
         if (!machineConfig || typeof machineConfig !== 'object') {
             return reply.code(400).send({ error: 'Ожидается объект { machineConfig }' });
         }
         try {
             const controller = createStatesController(machineConfig);
-            return { states: JSON.parse(JSON.stringify(controller.Machine.States)) };
+            const response: InitStatesResponse = {
+                states: JSON.parse(JSON.stringify(controller.Machine.States)),
+            };
+            return response;
         } catch (err) {
             return reply.code(400).send({
                 error: err instanceof Error ? err.message : 'Ошибка инициализации StatesController',
@@ -29,7 +38,7 @@ export function createApiServer(): FastifyInstance {
         }
     });
 
-    app.post<{ Body: Partial<StartRunRequest> }>('/api/runs', async (request, reply) => {
+    app.post<{ Body: Partial<StartRunRequest> }>(API_ROUTES.runs, async (request, reply) => {
         const { scenario } = request.body ?? {};
         if (!scenario) {
             return reply.code(400).send({ error: 'Ожидается { scenario }' });
@@ -44,20 +53,21 @@ export function createApiServer(): FastifyInstance {
         }
     });
 
-    app.post<{ Params: { runId: string } }>('/api/runs/:runId/abort', async (request, reply) => {
+    app.post<{ Params: { runId: string } }>(API_ROUTES.runAbort, async (request, reply) => {
         const rec = runManager.getRecord(request.params.runId);
         if (!rec) return reply.code(404).send({ error: 'Прогон не найден' });
         const aborted = runManager.abortRun(request.params.runId);
-        return { runId: rec.runId, aborted, status: rec.status };
+        const response: AbortRunResponse = { runId: rec.runId, aborted, status: rec.status };
+        return response;
     });
 
-    app.get<{ Params: { runId: string } }>('/api/runs/:runId', async (request, reply) => {
+    app.get<{ Params: { runId: string } }>(API_ROUTES.runById, async (request, reply) => {
         const status = runManager.getStatus(request.params.runId);
         if (!status) return reply.code(404).send({ error: 'Прогон не найден' });
         return status;
     });
 
-    app.get<{ Params: { runId: string } }>('/api/runs/:runId/events', (request, reply) => {
+    app.get<{ Params: { runId: string } }>(API_ROUTES.runEvents, (request, reply) => {
         const rec = runManager.getRecord(request.params.runId);
         if (!rec) return reply.code(404).send({ error: 'Прогон не найден' });
 
@@ -67,10 +77,24 @@ export function createApiServer(): FastifyInstance {
     return app;
 }
 
+function resolvePort(): number {
+    const envPath = resolve(dirname(fileURLToPath(import.meta.url)), '../../.env');
+    if (existsSync(envPath)) {
+        process.loadEnvFile(envPath);
+    }
+    const rawPort = process.env.PORT;
+    const port = Number(rawPort);
+    if (!rawPort || !Number.isInteger(port) || port <= 0) {
+        throw new Error('Не задана корректная переменная окружения PORT (проверьте js/VMTestRunner/.env)');
+    }
+    return port;
+}
+
 const isMain = process.argv[1]?.endsWith('apiServer.ts') || process.argv[1]?.endsWith('apiServer.js');
 if (isMain) {
+    const port = resolvePort();
     createApiServer()
-        .listen({ port: PORT, host: '0.0.0.0' })
+        .listen({ port, host: '0.0.0.0' })
         .then((address) => {
             console.log(`[VMTestRunner API] listening on ${address}`);
         })

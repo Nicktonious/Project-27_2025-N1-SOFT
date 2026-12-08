@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type {
-    RunStatus,
-    RunStatusResponse,
-    StartRunRequest,
-    StartRunResponse,
+import {
+    API_ROUTES,
+    SSE_EVENTS,
+    type RunStatus,
+    type RunStatusResponse,
+    type StartRunRequest,
+    type StartRunResponse,
 } from '@shared/api.contract.ts';
 import type { ChannelChangeEvent, ScenarioReport, TimelineEvent } from '@shared/scenario.schema.ts';
 
@@ -35,7 +37,7 @@ export function useTestRun() {
             setStatus('RUNNING');
 
             try {
-                const res = await fetch('/api/runs', {
+                const res = await fetch(API_ROUTES.runs, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload),
@@ -48,20 +50,20 @@ export function useTestRun() {
                 setRunId(body.runId);
                 setStatus(body.status);
 
-                const es = new EventSource(`/api/runs/${body.runId}/events`);
+                const es = new EventSource(API_ROUTES.runEventsUrl(body.runId));
                 esRef.current = es;
 
-                es.addEventListener('timeline', (msg) => {
+                es.addEventListener(SSE_EVENTS.TIMELINE, (msg) => {
                     const ev = JSON.parse((msg as MessageEvent).data) as TimelineEvent;
                     setTimeline((prev) => [...prev, ev]);
                 });
 
-                es.addEventListener('channel', (msg) => {
+                es.addEventListener(SSE_EVENTS.CHANNEL, (msg) => {
                     const ev = JSON.parse((msg as MessageEvent).data) as ChannelChangeEvent;
                     setChannelEvents((prev) => [...prev, ev]);
                 });
 
-                es.addEventListener('done', (msg) => {
+                es.addEventListener(SSE_EVENTS.DONE, (msg) => {
                     const doneData = JSON.parse((msg as MessageEvent).data) as RunStatusResponse;
                     setStatus(doneData.status);
                     setReport(doneData.report);
@@ -85,7 +87,7 @@ export function useTestRun() {
     const abortRun = useCallback(async () => {
         if (!runId) return;
         try {
-            await fetch(`/api/runs/${runId}/abort`, { method: 'POST' });
+            await fetch(API_ROUTES.runAbortUrl(runId), { method: 'POST' });
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
         }

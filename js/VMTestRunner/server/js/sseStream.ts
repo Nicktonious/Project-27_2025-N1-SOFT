@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { SSE_EVENTS } from '../../shared/api.contract.js';
 import type { ChannelChangeEvent, TimelineEvent } from '../../shared/scenario.schema.js';
 import type { RunRecord } from './RunManager.js';
 
@@ -37,33 +38,33 @@ export function streamRunEvents(
     const sse = openSseWriter(reply);
 
     for (const ev of rec.timeline) {
-        sse.send('timeline', ev);
+        sse.send(SSE_EVENTS.TIMELINE, ev);
     }
     for (const ev of rec.channelHistory) {
-        sse.send('channel', ev);
+        sse.send(SSE_EVENTS.CHANNEL, ev);
     }
 
     if (rec.status !== 'RUNNING') {
-        sse.send('done', getFinalStatus());
+        sse.send(SSE_EVENTS.DONE, getFinalStatus());
         sse.close();
         return;
     }
 
-    const onTimeline = (ev: TimelineEvent) => sse.send('timeline', ev);
-    const onChannel = (ev: ChannelChangeEvent) => sse.send('channel', ev);
+    const onTimeline = (ev: TimelineEvent) => sse.send(SSE_EVENTS.TIMELINE, ev);
+    const onChannel = (ev: ChannelChangeEvent) => sse.send(SSE_EVENTS.CHANNEL, ev);
     const cleanup = () => {
-        rec.emitter.off('timeline', onTimeline);
-        rec.emitter.off('channel', onChannel);
-        rec.emitter.off('done', onDone);
+        rec.emitter.off(SSE_EVENTS.TIMELINE, onTimeline);
+        rec.emitter.off(SSE_EVENTS.CHANNEL, onChannel);
+        rec.emitter.off(SSE_EVENTS.DONE, onDone);
     };
     const onDone = (status: unknown) => {
         cleanup();
-        sse.send('done', status);
+        sse.send(SSE_EVENTS.DONE, status);
         sse.close();
     };
 
-    rec.emitter.on('timeline', onTimeline);
-    rec.emitter.on('channel', onChannel);
-    rec.emitter.on('done', onDone);
+    rec.emitter.on(SSE_EVENTS.TIMELINE, onTimeline);
+    rec.emitter.on(SSE_EVENTS.CHANNEL, onChannel);
+    rec.emitter.on(SSE_EVENTS.DONE, onDone);
     request.raw.on('close', cleanup);
 }

@@ -1,6 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch, type Resolver } from 'react-hook-form';
+import {
+    API_ROUTES,
+    type InitStatesRequest,
+    type InitStatesResponse,
+    type PresetsResponse,
+} from '@shared/api.contract.ts';
 import { findTargetSection, resolveScenarioChannels } from '@shared/channels.ts';
 import {
     TestScenarioSchema,
@@ -51,10 +57,10 @@ export function AppShell() {
 
     useEffect(() => {
         let cancelled = false;
-        fetch('/api/presets')
+        fetch(API_ROUTES.presets)
             .then(async (res) => {
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                return (await res.json()) as Record<string, TestScenarioInput>;
+                return (await res.json()) as PresetsResponse;
             })
             .then((data) => {
                 if (cancelled) return;
@@ -101,16 +107,17 @@ export function AppShell() {
         setIsLoadingStates(true);
         setInitError(null);
         try {
-            const response = await fetch('/api/states/init', {
+            const payload: InitStatesRequest = { machineConfig: cfg };
+            const response = await fetch(API_ROUTES.statesInit, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ machineConfig: cfg }),
+                body: JSON.stringify(payload),
             });
             if (!response.ok) {
                 const text = await response.text();
                 throw new Error(text || `HTTP ${response.status}`);
             }
-            const data = (await response.json()) as { states?: GlobalStates };
+            const data = (await response.json()) as Partial<InitStatesResponse>;
             setBaseStates(data.states ?? null);
         } catch (err) {
             setBaseStates(null);

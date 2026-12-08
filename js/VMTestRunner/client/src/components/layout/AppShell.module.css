@@ -16,55 +16,38 @@
 .main {
     flex: 1;
     display: flex;
-    gap: 8px;
     padding: 16px 20px;
-    align-items: flex-start;
 }
 
-.pane {
-    min-width: 0;
-    flex-shrink: 0;
-}
-
-.paneFull {
+.splitGroup {
     flex: 1;
     min-width: 0;
 }
 
-.collapsedPane {
-    width: 34px;
-    flex-shrink: 0;
+.compactStack {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 4px;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-l);
-    box-shadow: var(--shadow-sm);
-    position: sticky;
-    top: 16px;
+    gap: 12px;
+    min-width: 0;
 }
 
-.collapsedLabel {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    font-size: var(--font-s);
-    font-weight: 600;
-    color: var(--text-secondary);
-    user-select: none;
+.pane {
+    min-width: 0;
+}
+
+.paneInner {
+    padding: 0 4px;
 }
 
 .splitter {
-    width: 18px;
+    width: 24px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 6px;
     padding-top: 8px;
-    align-self: stretch;
     cursor: col-resize;
     user-select: none;
     touch-action: none;
@@ -79,7 +62,8 @@
     transition: background-color 0.15s ease;
 }
 
-.splitter:hover .splitterLine {
+.splitter:hover .splitterLine,
+.splitter[data-separator="active"] .splitterLine {
     background-color: var(--color-primary);
 }
 
@@ -106,19 +90,6 @@
 
 @media (max-width: 960px) {
     .main {
-        flex-direction: column;
-        gap: 12px;
         padding: 12px;
-    }
-
-    .pane,
-    .paneFull {
-        width: 100% !important;
-        flex: none;
-    }
-
-    .splitter,
-    .collapsedPane {
-        display: none;
     }
 }
