@@ -1,0 +1,8 @@
+**/node_modules
+js/VMTestRunner/client/dist
+.git
+worklog
+temp
+py
+res
+*.pdf

@@ -1,0 +1,37 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: js/VMTestRunner/Dockerfile
+    container_name: vm-test-runner-api
+    command: npx tsx watch --inspect=0.0.0.0:9229 js/VMTestRunner/server/js/apiServer.ts
+    ports:
+      - "3001:3001"
+      - "9229:9229"
+    volumes:
+      - ../..:/app
+      - /app/node_modules
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=development
+
+  web:
+    build:
+      context: ../..
+      dockerfile: js/VMTestRunner/Dockerfile
+    container_name: vm-test-runner-web
+    command: npm --prefix js/VMTestRunner/client run dev -- --host 0.0.0.0
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../..:/app
+      - /app/node_modules
+      - /app/js/VMTestRunner/client/node_modules
+    env_file:
+      - .env
+    environment:
+      - VITE_API_TARGET=http://api:3001
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      - api
